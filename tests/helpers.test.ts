@@ -117,19 +117,72 @@ test("akun nonaktif dan perubahan role dicek melalui database", async () => {
     DATABASE_HOST: "localhost", DATABASE_USER: "test", DATABASE_PASSWORD: "test", DATABASE_NAME: "test",
   });
   const findUnique = mock();
-  mock.module("../lib/db/prisma", () => ({ prisma: { user: { findUnique } } }));
+  const findSession = mock();
+  const createSession = mock();
+  const revokeSession = mock();
+  mock.module("../lib/db/prisma", () => ({ prisma: {
+    user: { findUnique },
+    session: { findUnique: findSession, create: createSession, updateMany: revokeSession },
+  } }));
   const { requireRole, requireUser } = await import("../lib/auth");
+  const { login, logout } = await import("../lib/modules/auth/auth.service");
   const { token } = await signAccessToken(1);
   const request = new Request("http://localhost", { headers: { Authorization: `Bearer ${token}` } });
   const user = { id: 1, nama: "Petugas", email: "test@example.com", role: "PETUGAS" as const, aktif: true };
+  const session = { userId: 1, expiresAt: new Date(Date.now() + 900_000), revokedAt: null };
+  findSession.mockResolvedValue(session);
   findUnique.mockResolvedValue(user as never);
   expect((await requireRole(request, "PETUGAS", "ADMIN")).id).toBe(1);
   await expect(requireRole(request, "ADMIN")).rejects.toBeInstanceOf(ForbiddenError);
+  findUnique.mockResolvedValue({ ...user, role: "ADMIN" });
+  expect((await requireRole(request, "ADMIN")).role).toBe("ADMIN");
   findUnique.mockResolvedValue({ ...user, aktif: false } as never);
   await expect(requireUser(request)).rejects.toBeInstanceOf(UnauthorizedError);
+  findUnique.mockResolvedValue(user);
+  for (const invalid of [null, { ...session, userId: 2 }, { ...session, revokedAt: new Date() },
+    { ...session, expiresAt: new Date(Date.now() - 1000) }]) {
+    findSession.mockResolvedValue(invalid);
+    await expect(requireUser(request)).rejects.toBeInstanceOf(UnauthorizedError);
+  }
+  findSession.mockResolvedValue(session);
   findUnique.mockResolvedValue(null);
   await expect(requireUser(request)).rejects.toBeInstanceOf(UnauthorizedError);
   findUnique.mockClear();
   await expect(requireUser(new Request("http://localhost"))).rejects.toBeInstanceOf(UnauthorizedError);
   expect(findUnique).not.toHaveBeenCalled();
+
+  const password = "password pengujian 123";
+  const passwordHash = await hashPassword(password);
+  findUnique.mockResolvedValue({ ...user, passwordHash });
+  createSession.mockResolvedValue({});
+  const result = await login({ email: user.email, password });
+  const claims = await verifyAccessToken(result.token);
+  expect(createSession).toHaveBeenCalledWith({
+    data: { id: claims.tokenId, userId: user.id, expiresAt: new Date(claims.expiresAt * 1000) },
+    select: { id: true, expiresAt: true },
+  });
+  expect(result).not.toHaveProperty("tokenId");
+  expect(result.user).not.toHaveProperty("passwordHash");
+
+  findSession.mockResolvedValue(session);
+  const loggedInRequest = new Request("http://localhost", { headers: { Authorization: `Bearer ${result.token}` } });
+  expect((await requireUser(loggedInRequest)).id).toBe(1);
+  revokeSession.mockImplementation(async () => {
+    findSession.mockResolvedValue({ ...session, revokedAt: new Date() });
+    return { count: 1 };
+  });
+  await logout(result.token);
+  expect(revokeSession).toHaveBeenCalledWith({
+    where: { id: claims.tokenId, userId: 1, revokedAt: null }, data: { revokedAt: expect.any(Date) },
+  });
+  await expect(requireUser(loggedInRequest)).rejects.toBeInstanceOf(UnauthorizedError);
+
+  createSession.mockClear();
+  await expect(login({ email: user.email, password: "salah" })).rejects.toBeInstanceOf(UnauthorizedError);
+  findUnique.mockResolvedValue({ ...user, passwordHash, aktif: false });
+  await expect(login({ email: user.email, password })).rejects.toBeInstanceOf(UnauthorizedError);
+  expect(createSession).not.toHaveBeenCalled();
+  findUnique.mockResolvedValue({ ...user, passwordHash });
+  createSession.mockRejectedValue(new Error("database unavailable"));
+  await expect(login({ email: user.email, password })).rejects.toThrow("database unavailable");
 });

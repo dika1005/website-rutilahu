@@ -16,28 +16,29 @@ enum Role {
   PETUGAS
   ADMIN
 }
- 
+
 enum DatasetStatus {
   DIUNGGAH
+  MENUNGGU
   DIPROSES
   SELESAI
   GAGAL
 }
- 
+
 enum Kategori {
   RINGAN
   SEDANG
   BERAT
 }
- 
+
 enum PublikasiStatus {
   DRAFT
   DISETUJUI
   DITARIK
 }
- 
+
 // ---------- Pengguna ----------
- 
+
 model User {
   id           Int      @id @default(autoincrement())
   nama         String   @db.VarChar(100)
@@ -46,48 +47,104 @@ model User {
   role         Role
   aktif        Boolean  @default(true)
   createdAt    DateTime @default(now())
- 
-  datasets           Dataset[]
-  koreksi            Koreksi[]
-  publikasiDisetujui Publikasi[]
- 
+
+  datasets            Dataset[]
+  sessions            Session[]
+  koreksi             Koreksi[]
+  publikasiDisetujui  Publikasi[]
+  publikasiDitarik    Publikasi[]        @relation("PublikasiDitarik")
+  statistikDiperbarui StatistikProgram[]
+
   @@map("users")
 }
- 
+
+// ---------- Sesi JWT ----------
+
+model Session {
+  id        String    @id @db.VarChar(36) // sama dengan JWT jti
+  userId    Int
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, revokedAt])
+  @@index([expiresAt])
+  @@map("sessions")
+}
+
 // ---------- Dataset hasil unggahan Excel ----------
- 
+
 model Dataset {
-  id              Int           @id @default(autoincrement())
-  nama            String        @db.VarChar(150)
-  tahun           Int
-  namaFile        String        @db.VarChar(255)
-  status          DatasetStatus @default(DIUNGGAH)
-  jumlahBaris     Int           @default(0)
-  laporanValidasi Json? // hasil validasi unggahan
-  versiModel      String?       @db.VarChar(50) // diisi pada Tahap 2
-  shapGlobal      Json? // SHAP global, Tahap 2
-  diunggahOlehId  Int
-  createdAt       DateTime      @default(now())
- 
+  id                   Int           @id @default(autoincrement())
+  nama                 String        @db.VarChar(150)
+  tahun                Int
+  namaFile             String        @db.VarChar(255)
+  ukuranFileBytes      Int?
+  checksumSha256       String?       @db.Char(64)
+  isDummy              Boolean       @default(false)
+  status               DatasetStatus @default(DIUNGGAH)
+  jumlahBaris          Int           @default(0)
+  jumlahBarisValid     Int           @default(0)
+  jumlahBarisInvalid   Int           @default(0)
+  laporanValidasi      Json? // hasil validasi unggahan
+  versiModel           String?       @db.VarChar(50) // diisi pada Tahap 2
+  shapGlobal           Json? // SHAP global, Tahap 2
+  konfigurasiPenilaian Json? // snapshot aturan dinas yang dipakai proses
+  antrePada            DateTime?
+  prosesId             String?       @db.VarChar(36)
+  heartbeatPada        DateTime?
+  prosesDimulaiPada    DateTime?
+  prosesSelesaiPada    DateTime?
+  percobaanProses      Int           @default(0)
+  pesanProses          String?       @db.Text
+  diunggahOlehId       Int
+  createdAt            DateTime      @default(now())
+
   diunggahOleh User        @relation(fields: [diunggahOlehId], references: [id])
   rumah        Rumah[]
   publikasi    Publikasi[]
- 
+
   @@index([diunggahOlehId])
+  @@index([tahun, status, createdAt])
+  @@index([checksumSha256])
+  @@index([status, antrePada])
   @@map("datasets")
 }
- 
+
+// ---------- Statistik program tahunan ----------
+
+model StatistikProgram {
+  id               Int      @id @default(autoincrement())
+  tahun            Int      @unique
+  totalRtlh        Int
+  kuota            Int
+  realisasi        Int
+  perKecamatan     Json // agregat resmi, bukan hasil menghitung sampel penelitian
+  sumber           String?  @db.VarChar(255)
+  isDummy          Boolean  @default(false)
+  diperbaruiOlehId Int
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  diperbaruiOleh User @relation(fields: [diperbaruiOlehId], references: [id])
+
+  @@index([isDummy])
+  @@map("statistik_program")
+}
+
 // ---------- Rumah (tanpa data pribadi) ----------
- 
+
 model Rumah {
   id        Int @id @default(autoincrement())
   datasetId Int
- 
+
   // Identitas anonim dan wilayah
   kodeRumah String @db.VarChar(50) // kode anonim, bukan NIK
   kecamatan String @db.VarChar(100)
   desa      String @db.VarChar(100)
- 
+
   // Fitur non-fisik (rezim utama model)
   desil          Int?
   pekerjaan      String?  @db.VarChar(100)
@@ -98,37 +155,38 @@ model Rumah {
   legalitasLahan String?  @db.VarChar(50)
   sumberAirMinum String?  @db.VarChar(100)
   sanitasi       String?  @db.VarChar(100)
- 
+
   // Komponen fisik (kolom/balok, atap, dinding, lantai, kecukupan ruang)
   komponenFisik Json
- 
+
   // Hasil rumus dinas (Tahap 1)
-  skorStruktur    Decimal  @db.Decimal(6, 2)
-  skorNonStruktur Decimal  @db.Decimal(6, 2)
-  skorRuang       Decimal  @db.Decimal(6, 2)
-  skorDinas       Decimal  @db.Decimal(6, 2)
-  kategoriDinas   Kategori
- 
+  skorStruktur    Decimal?  @db.Decimal(6, 2)
+  skorNonStruktur Decimal?  @db.Decimal(6, 2)
+  skorRuang       Decimal?  @db.Decimal(6, 2)
+  skorDinas       Decimal?  @db.Decimal(6, 2)
+  kategoriDinas   Kategori?
+
   // Hasil model (Tahap 2, kosong dulu)
   skorPrioritas Decimal?  @db.Decimal(6, 4)
   rankModel     Int?
   kategoriModel Kategori?
   alasanUtama   Json? // SHAP lokal
- 
+
   createdAt DateTime @default(now())
- 
+
   dataset Dataset  @relation(fields: [datasetId], references: [id], onDelete: Cascade)
   koreksi Koreksi?
- 
+
   @@unique([datasetId, kodeRumah])
   @@index([datasetId, skorDinas])
   @@index([datasetId, rankModel])
   @@index([datasetId, desa])
+  @@index([datasetId, kategoriDinas])
   @@map("rumah")
 }
- 
+
 // ---------- Koreksi dan catatan petugas ----------
- 
+
 model Koreksi {
   id              Int       @id @default(autoincrement())
   rumahId         Int       @unique
@@ -136,30 +194,36 @@ model Koreksi {
   catatan         String?   @db.Text
   petugasId       Int
   updatedAt       DateTime  @updatedAt
- 
+
   rumah   Rumah @relation(fields: [rumahId], references: [id], onDelete: Cascade)
   petugas User  @relation(fields: [petugasId], references: [id])
- 
+
   @@index([petugasId])
   @@map("koreksi")
 }
- 
+
 // ---------- Publikasi data agregat untuk halaman publik ----------
- 
+
 model Publikasi {
   id              Int             @id @default(autoincrement())
   datasetId       Int
   tahun           Int
   data            Json // {summary:{...}, perKecamatan:[...]}
+  isDummy         Boolean         @default(false)
+  // Tahun terisi hanya pada versi aktif; UNIQUE menjaga satu versi aktif per tahun.
+  tahunAktif      Int?            @unique
   status          PublikasiStatus @default(DRAFT)
   disetujuiOlehId Int?
   disetujuiPada   DateTime?
+  ditarikPada     DateTime?
+  ditarikOlehId   Int?
   createdAt       DateTime        @default(now())
- 
+
   dataset       Dataset @relation(fields: [datasetId], references: [id])
   disetujuiOleh User?   @relation(fields: [disetujuiOlehId], references: [id])
- 
+  ditarikOleh   User?   @relation("PublikasiDitarik", fields: [ditarikOlehId], references: [id])
+
   @@index([datasetId])
-  @@index([status])
+  @@index([tahun, status, createdAt])
   @@map("publikasi")
 }

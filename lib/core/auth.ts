@@ -11,7 +11,14 @@ export function getBearerToken(request: Request) {
 }
 
 export async function requireUser(request: Request) {
-  const { userId } = await verifyAccessToken(getBearerToken(request));
+  const { userId, tokenId } = await verifyAccessToken(getBearerToken(request));
+  const session = await prisma.session.findUnique({
+    where: { id: tokenId },
+    select: { userId: true, expiresAt: true, revokedAt: true },
+  });
+  if (!session || session.userId !== userId || session.revokedAt || session.expiresAt <= new Date()) {
+    throw new UnauthorizedError();
+  }
   const user = await prisma.user.findUnique({
     where: { id: userId },
     select: { id: true, nama: true, email: true, role: true, aktif: true },

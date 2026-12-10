@@ -7,16 +7,25 @@ import { UnauthorizedError } from "@/lib/core/errors";
 export async function signAccessToken(userId: number) {
   if (!Number.isInteger(userId) || userId < 1 || userId > 2147483647) throw new RangeError("ID pengguna tidak valid.");
   const env = getJwtEnv();
+  const tokenId = randomUUID();
+  const issuedAt = Math.floor(Date.now() / 1000);
+  const expiresAt = issuedAt + env.JWT_TTL_SECONDS;
   const token = await new SignJWT({})
     .setProtectedHeader({ alg: "HS256", typ: "JWT" })
     .setSubject(String(userId))
-    .setJti(randomUUID())
+    .setJti(tokenId)
     .setIssuer(env.JWT_ISSUER)
     .setAudience(env.JWT_AUDIENCE)
-    .setIssuedAt()
-    .setExpirationTime(`${env.JWT_TTL_SECONDS}s`)
+    .setIssuedAt(issuedAt)
+    .setExpirationTime(expiresAt)
     .sign(new TextEncoder().encode(env.JWT_SECRET));
-  return { token, tokenType: "Bearer" as const, expiresIn: env.JWT_TTL_SECONDS };
+  return {
+    token,
+    tokenId,
+    expiresAt: new Date(expiresAt * 1000),
+    tokenType: "Bearer" as const,
+    expiresIn: env.JWT_TTL_SECONDS,
+  };
 }
 
 export async function verifyAccessToken(token: string) {
