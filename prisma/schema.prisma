@@ -1,0 +1,165 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+enum Role {
+  PETUGAS
+  ADMIN
+}
+ 
+enum DatasetStatus {
+  DIUNGGAH
+  DIPROSES
+  SELESAI
+  GAGAL
+}
+ 
+enum Kategori {
+  RINGAN
+  SEDANG
+  BERAT
+}
+ 
+enum PublikasiStatus {
+  DRAFT
+  DISETUJUI
+  DITARIK
+}
+ 
+// ---------- Pengguna ----------
+ 
+model User {
+  id           Int      @id @default(autoincrement())
+  nama         String   @db.VarChar(100)
+  email        String   @unique @db.VarChar(150)
+  passwordHash String   @db.VarChar(255)
+  role         Role
+  aktif        Boolean  @default(true)
+  createdAt    DateTime @default(now())
+ 
+  datasets           Dataset[]
+  koreksi            Koreksi[]
+  publikasiDisetujui Publikasi[]
+ 
+  @@map("users")
+}
+ 
+// ---------- Dataset hasil unggahan Excel ----------
+ 
+model Dataset {
+  id              Int           @id @default(autoincrement())
+  nama            String        @db.VarChar(150)
+  tahun           Int
+  namaFile        String        @db.VarChar(255)
+  status          DatasetStatus @default(DIUNGGAH)
+  jumlahBaris     Int           @default(0)
+  laporanValidasi Json? // hasil validasi unggahan
+  versiModel      String?       @db.VarChar(50) // diisi pada Tahap 2
+  shapGlobal      Json? // SHAP global, Tahap 2
+  diunggahOlehId  Int
+  createdAt       DateTime      @default(now())
+ 
+  diunggahOleh User        @relation(fields: [diunggahOlehId], references: [id])
+  rumah        Rumah[]
+  publikasi    Publikasi[]
+ 
+  @@index([diunggahOlehId])
+  @@map("datasets")
+}
+ 
+// ---------- Rumah (tanpa data pribadi) ----------
+ 
+model Rumah {
+  id        Int @id @default(autoincrement())
+  datasetId Int
+ 
+  // Identitas anonim dan wilayah
+  kodeRumah String @db.VarChar(50) // kode anonim, bukan NIK
+  kecamatan String @db.VarChar(100)
+  desa      String @db.VarChar(100)
+ 
+  // Fitur non-fisik (rezim utama model)
+  desil          Int?
+  pekerjaan      String?  @db.VarChar(100)
+  penghasilan    Decimal? @db.Decimal(12, 2)
+  luasBangunan   Decimal? @db.Decimal(8, 2)
+  jumlahPenghuni Int?
+  kepemilikan    String?  @db.VarChar(50)
+  legalitasLahan String?  @db.VarChar(50)
+  sumberAirMinum String?  @db.VarChar(100)
+  sanitasi       String?  @db.VarChar(100)
+ 
+  // Komponen fisik (kolom/balok, atap, dinding, lantai, kecukupan ruang)
+  komponenFisik Json
+ 
+  // Hasil rumus dinas (Tahap 1)
+  skorStruktur    Decimal  @db.Decimal(6, 2)
+  skorNonStruktur Decimal  @db.Decimal(6, 2)
+  skorRuang       Decimal  @db.Decimal(6, 2)
+  skorDinas       Decimal  @db.Decimal(6, 2)
+  kategoriDinas   Kategori
+ 
+  // Hasil model (Tahap 2, kosong dulu)
+  skorPrioritas Decimal?  @db.Decimal(6, 4)
+  rankModel     Int?
+  kategoriModel Kategori?
+  alasanUtama   Json? // SHAP lokal
+ 
+  createdAt DateTime @default(now())
+ 
+  dataset Dataset  @relation(fields: [datasetId], references: [id], onDelete: Cascade)
+  koreksi Koreksi?
+ 
+  @@unique([datasetId, kodeRumah])
+  @@index([datasetId, skorDinas])
+  @@index([datasetId, rankModel])
+  @@index([datasetId, desa])
+  @@map("rumah")
+}
+ 
+// ---------- Koreksi dan catatan petugas ----------
+ 
+model Koreksi {
+  id              Int       @id @default(autoincrement())
+  rumahId         Int       @unique
+  kategoriKoreksi Kategori?
+  catatan         String?   @db.Text
+  petugasId       Int
+  updatedAt       DateTime  @updatedAt
+ 
+  rumah   Rumah @relation(fields: [rumahId], references: [id], onDelete: Cascade)
+  petugas User  @relation(fields: [petugasId], references: [id])
+ 
+  @@index([petugasId])
+  @@map("koreksi")
+}
+ 
+// ---------- Publikasi data agregat untuk halaman publik ----------
+ 
+model Publikasi {
+  id              Int             @id @default(autoincrement())
+  datasetId       Int
+  tahun           Int
+  data            Json // {summary:{...}, perKecamatan:[...]}
+  status          PublikasiStatus @default(DRAFT)
+  disetujuiOlehId Int?
+  disetujuiPada   DateTime?
+  createdAt       DateTime        @default(now())
+ 
+  dataset       Dataset @relation(fields: [datasetId], references: [id])
+  disetujuiOleh User?   @relation(fields: [disetujuiOlehId], references: [id])
+ 
+  @@index([datasetId])
+  @@index([status])
+  @@map("publikasi")
+}
