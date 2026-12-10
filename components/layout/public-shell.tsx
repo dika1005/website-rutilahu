@@ -22,7 +22,7 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
   return <div className="flex min-h-dvh flex-col">
     <a href="#konten" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-background focus:p-4">Ke konten utama</a>
-    <header className="border-b bg-background/70">
+    <header className="sticky top-0 z-40 border-b bg-background/95">
       <div className="public-width flex min-h-20 items-center justify-between gap-6 py-3">
         <Brand />
         <nav aria-label="Navigasi publik" className="hidden items-center gap-5 xl:flex">

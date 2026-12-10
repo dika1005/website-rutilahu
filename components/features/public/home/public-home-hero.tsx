@@ -11,10 +11,11 @@ export function PublicHomeHero() {
         <Button asChild variant="outline"><Link href="/informasi">Buka informasi lengkap</Link></Button>
       </div>
     </div>
-    <aside className="flex flex-col gap-5 border-t border-border/80 pt-6 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
-      <p className="text-sm font-medium">Data publik yang disetujui</p>
-      <p className="text-sm leading-6 text-muted-foreground">Angka program ditampilkan setelah persetujuan admin. Data yang dapat mengidentifikasi pemilik rumah tidak ditampilkan di halaman ini.</p>
-      <Link href="/informasi#penilaian" className="flex min-h-11 items-center text-sm font-medium text-gold-ink underline decoration-primary/60 underline-offset-4 hover:decoration-gold-ink">Pelajari dasar penilaian dinas</Link>
+    <aside className="relative isolate flex flex-col gap-5 overflow-hidden border-t border-border/80 pt-6 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
+      <div aria-hidden="true" className="contour-mark pointer-events-none absolute -right-12 -top-10 size-64 rounded-full opacity-60" />
+      <p className="relative z-10 text-sm font-medium">Data publik yang disetujui</p>
+      <p className="relative z-10 text-sm leading-6 text-muted-foreground">Angka program ditampilkan setelah persetujuan admin. Data yang dapat mengidentifikasi pemilik rumah tidak ditampilkan di halaman ini.</p>
+      <Link href="/informasi#penilaian" className="relative z-10 flex min-h-11 items-center text-sm font-medium text-gold-ink underline decoration-primary/60 underline-offset-4 hover:decoration-gold-ink">Pelajari dasar penilaian dinas</Link>
     </aside>
   </section>;
 }
