@@ -50,7 +50,7 @@ try {
   const staffToken = (await body(await loginRoute.POST(req("auth/login", "POST", undefined, { email: staffEmail, password })))).data.token;
   await body(await usersRoute.GET(req("users", "GET", staffToken)), 403);
   await body(await datasetsRoute.GET(req("datasets")), 401);
-  await body(await datasetsRoute.GET(req("datasets", "GET", adminToken)), 403);
+  await body(await datasetsRoute.GET(req("datasets", "GET", adminToken)), 200);
   const wb = new ExcelJS.Workbook(); const sheet = wb.addWorksheet("input");
   sheet.addRow(["nama", "nik", "atap", "dinding", "lantai", "kolom_balok", "kecukupan_ruang", "status_penanganan", "tahun_bantuan_terakhir"]);
   sheet.addRow(["PRIVATE_SENTINEL", "1234567890123456", "Genteng", "GRC", "Tanah", "Tidak Ada", "Rusak Sedang", "sudah ditangani", 2096]);

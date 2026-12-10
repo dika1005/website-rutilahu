@@ -7,7 +7,8 @@ const paginationSchema = z.object({
   limit: integerQuery.pipe(z.number().max(100)).default(20),
 });
 
-export type PaginationMeta = { page: number; limit: number; total: number; totalPages: number };
+import type { PaginationMeta } from "@/types/api";
+export type { PaginationMeta } from "@/types/api";
 
 export function parsePagination(params: URLSearchParams) {
   const { page, limit } = paginationSchema.parse({

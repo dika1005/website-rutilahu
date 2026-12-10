@@ -1,20 +1,7 @@
 import "server-only";
 import { NextResponse } from "next/server";
-import type { ValidationIssue } from "@/lib/core/errors";
-import type { PaginationMeta } from "@/lib/core/pagination";
-
-export type ApiSuccess<T> = {
-  success: true;
-  message: string;
-  data: T;
-  meta?: PaginationMeta;
-};
-
-export type ApiFailure = {
-  success: false;
-  message: string;
-  error: { code: string; details?: ValidationIssue[] };
-};
+import type { ApiSuccess, ApiFailure, PaginationMeta, ValidationIssue } from "@/types/api";
+export type { ApiSuccess, ApiFailure } from "@/types/api";
 
 export function successResponse<T>(
   data: T,

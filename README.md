@@ -1,36 +1,46 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Bedah Rumah Kabupaten Kuningan
 
-## Getting Started
+Antarmuka publik dan dashboard internal untuk sistem pemeringkatan prioritas bedah rumah Disperkimtan Kabupaten Kuningan.
 
-First, run the development server:
+## Menjalankan proyek
+
+Gunakan Bun 1.4 atau yang lebih baru.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+bun install
+cp .env.example .env
+bun run db:generate
+bun run db:migrate
+bun run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Buka `http://localhost:3000`. Untuk memproses antrean dataset di lingkungan lokal, jalankan worker pada terminal lain:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+bun run worker
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Perintah penting
 
-## Learn More
+```bash
+bun run lint
+bun run typecheck
+bun test
+bun run test:integration
+bun run build
+```
 
-To learn more about Next.js, take a look at the following resources:
+`test:integration` menggunakan database lokal dan membersihkan akun, dataset, statistik, serta publikasi sintetis setelah selesai. Kredensial admin baru dibuat hanya jika `ADMIN_NAME`, `ADMIN_EMAIL`, dan `ADMIN_PASSWORD` diisi, melalui `bun run admin:create`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Struktur client
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- `app/` hanya berisi route dan layout; `page.tsx` adalah komposisi tipis.
+- `components/ui/` berisi primitive shadcn.
+- `components/shared/` berisi pola lintas fitur seperti heading, state data, metrik, badge kategori, form field, dan paginasi.
+- `components/features/` berisi tampilan publik, autentikasi, upload, rumah, pengguna, dan publikasi.
+- `services/` berisi request per fitur.
+- `hooks/api/` berisi query dan mutasi TanStack Query.
+- `types/` berisi kontrak API client.
+- `lib/api/` berisi client HTTP, endpoint, sesi, dan error.
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Detail penggunaan lapisan API ada di [docs/Arsitektur Client API.md](docs/Arsitektur%20Client%20API.md).

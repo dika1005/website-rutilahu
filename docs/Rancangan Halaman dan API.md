@@ -57,7 +57,7 @@ Awalan: `/api/v1`
 | Method | Endpoint | Fungsi | Akses |
 | --- | --- | --- | --- |
 | POST | `/datasets` | Unggah Excel, mengembalikan laporan validasi | Petugas |
-| GET | `/datasets` | Daftar dataset yang pernah diunggah | Petugas |
+| GET | `/datasets` | Daftar dataset yang pernah diunggah | Petugas; Admin metadata read-only untuk publikasi |
 | GET | `/datasets/{id}` | Detail status validasi dan polling proses | Petugas |
 | POST | `/datasets/{id}/process` | **Tahap 1:** hitung skor dan kategori dinas (60/35/5) | Petugas |
 | GET | `/houses` | Daftar rumah pada `dataset_id` wajib dan selesai diproses; skor dinas menurun, ID menaik untuk skor sama; filter kategori dan desa; paginasi | Petugas |
@@ -74,12 +74,13 @@ Awalan: `/api/v1`
 | DELETE | `/users/{id}` | Nonaktifkan pengguna | Admin |
 | GET | `/program-statistics/{tahun}` | Baca sumber statistik program resmi tahunan | Admin |
 | PUT | `/program-statistics/{tahun}` | Simpan sumber total RTLH, kuota, realisasi, dan rincian kecamatan | Admin |
+| GET | `/publications` | Tinjau semua publikasi dan dataset selesai yang siap dibuat draft | Admin |
 | POST | `/publications/draft` | Buat snapshot baru dari dataset dan statistik resmi tahun yang sama | Admin |
 | GET | `/publications/draft` | Baca daftar draft; filter `dataset_id`, tanpa membuat data | Admin |
 | PUT | `/publications/{id}/approve` | Setujui sehingga tampil di publik | Admin |
 | PUT | `/publications/{id}/unpublish` | Tarik kembali dari publik | Admin |
 
-**Total Tahap 1 setelah penyesuaian: 23 operasi HTTP pada 18 path.**
+**Total Tahap 1 setelah penyesuaian: 24 operasi HTTP pada 19 path.**
 
 ---
 

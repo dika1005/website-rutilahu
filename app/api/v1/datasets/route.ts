@@ -6,7 +6,7 @@ import { uploadDataset } from "@/lib/modules/datasets/dataset.service";
 import { listDatasets } from "@/lib/modules/datasets/dataset.repository";
 
 export const GET = withApiHandler(async (request: Request) => {
-  await requireRole(request, "PETUGAS");
+  await requireRole(request, "PETUGAS", "ADMIN");
   const p = parsePagination(new URL(request.url).searchParams);
   const [datasets, total] = await listDatasets(p.skip, p.take);
   return successResponse(datasets, { meta: paginationMeta(total, p) });

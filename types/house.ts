@@ -1,0 +1,38 @@
+import type { PaginationParams } from "./api";
+
+export type HouseCategory = "baik" | "ringan" | "sedang" | "berat";
+export type HouseSort = "skor_dinas" | "desa";
+export type SortDirection = "asc" | "desc";
+export type HouseFilters = PaginationParams & { dataset_id: number; kategori?: HouseCategory; desa?: string; sort?: HouseSort; direction?: SortDirection };
+export type CorrectionInput = { kategori_koreksi: HouseCategory | null; catatan: string | null };
+export type HouseCorrection = CorrectionInput & { petugas_id: number; updated_at: string };
+export type ShapReason = { fitur: string; pengaruh: number | string };
+export type House = {
+  id: number;
+  dataset_id: number;
+  kode_rumah: string;
+  kecamatan: string;
+  desa: string;
+  skor_dinas: number | null;
+  kategori_dinas: HouseCategory | null;
+  skor_struktur: number | null;
+  skor_non_struktur: number | null;
+  skor_ruang: number | null;
+  komponen_fisik: Record<string, string | number>;
+  desil: number | null;
+  pekerjaan: string | null;
+  penghasilan: number | null;
+  luas_bangunan: number | null;
+  jumlah_penghuni: number | null;
+  kepemilikan: string | null;
+  legalitas_lahan: string | null;
+  sumber_air_minum: string | null;
+  sanitasi: string | null;
+  sudah_ditangani: boolean | null;
+  tahun_bantuan_terakhir: number | null;
+  memenuhi_jeda_bantuan: boolean | null;
+  rank_model: number | null;
+  kategori_model: HouseCategory | null;
+  alasan_utama: ShapReason[] | null;
+  koreksi: HouseCorrection | null;
+};

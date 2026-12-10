@@ -36,7 +36,7 @@ Content-Type: application/json
 
 Hasil `data` berisi `token`, `tokenType: "Bearer"`, `expiresIn`, dan `user`. Selanjutnya gunakan `Authorization: Bearer <token>`. Masa berlaku default 15 menit. Login dibatasi 10 percobaan per alamat email per 15 menit melalui database; batas ini termasuk login yang berhasil. Tidak ada refresh token atau registrasi publik. Logout mencabut sesi saat ini. `GET /auth/me` membaca role terkini; perubahan password dan penonaktifan mencabut seluruh sesi akun.
 
-Akses petugas dan admin dipisah secara eksplisit. Admin tidak otomatis mendapat endpoint unggah/rumah; gunakan akun petugas untuk alur tersebut. Admin terakhir yang aktif tidak dapat dinonaktifkan atau diturunkan role-nya. `DELETE /users/{id}` melakukan nonaktivasi, bukan penghapusan.
+Akses petugas dan admin dipisah secara eksplisit. Admin tidak mendapat endpoint unggah, proses, detail dataset, atau daftar rumah. `GET /datasets` mengizinkan Admin membaca metadata dataset untuk menyusun publikasi; unggah tetap khusus Petugas. Gunakan akun petugas untuk alur rumah. Admin terakhir yang aktif tidak dapat dinonaktifkan atau diturunkan role-nya. `DELETE /users/{id}` melakukan nonaktivasi, bukan penghapusan.
 
 ## Unggah Excel
 
@@ -109,18 +109,20 @@ Rumus yang sudah dikonfirmasi:
 Dua baris contoh Ciawilor lolos validasi; skor hasil perhitungan ulang 3,20 (berat) dan 2,75 (sedang). File contoh hanya diperiksa oleh parser selama implementasi, tidak diimpor ke database aplikasi.
 
 ```http
-GET /api/v1/houses?dataset_id=ID&kategori=berat&desa=Ciawilor&page=1&limit=20
+GET /api/v1/houses?dataset_id=ID&kategori=berat&desa=Ciawilor&sort=skor_dinas&direction=desc&page=1&limit=20
 GET /api/v1/houses/ID
 PUT /api/v1/houses/ID/correction
 ```
 
-`dataset_id` wajib untuk daftar; rumah hanya dibaca setelah dataset selesai. Urutan skor menurun, lalu ID menaik untuk nilai sama. `kategori`: `baik`, `ringan`, `sedang`, `berat`. Limit maksimal 100.
+`dataset_id` wajib untuk daftar; rumah hanya dibaca setelah dataset selesai. `sort` menerima `skor_dinas` atau `desa`; `direction` menerima `asc` atau `desc`. Default skor menurun, lalu ID menaik untuk nilai sama. `kategori`: `baik`, `ringan`, `sedang`, `berat`. Limit maksimal 100.
 
 Body koreksi: `{"kategori_koreksi":"sedang","catatan":"Hasil peninjauan petugas"}`. Keduanya boleh null untuk mengosongkan koreksi. Koreksi tidak mengganti skor asli dinas dan tidak mengubah snapshot publikasi.
 
 `memenuhi_jeda_bantuan` dihitung dengan tahun dataset sebagai acuan: minimal 10 tahun sejak bantuan terakhir menghasilkan true. Riwayat belum diketahui menghasilkan null. Tahun bantuan yang lebih baru dari tahun acuan juga menghasilkan null dan perlu diverifikasi. Indikator bukan penetapan kelayakan atau penerima; rumah tetap dapat ditinjau petugas, termasuk yang sudah ditangani.
 
 ## Statistik resmi dan publikasi
+
+`GET /publications` menampilkan seluruh status snapshot publikasi dan daftar metadata dataset `SELESAI` untuk membantu Admin memilih sumber draft. Endpoint tidak mengembalikan daftar rumah.
 
 Admin mengisi sumber resmi untuk tahun yang sama dengan dataset:
 

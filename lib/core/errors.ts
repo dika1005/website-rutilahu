@@ -1,6 +1,7 @@
 import "server-only";
 
-export type ValidationIssue = { field: string; message: string };
+import type { ValidationIssue } from "@/types/api";
+export type { ValidationIssue } from "@/types/api";
 
 export class AppError extends Error {
   constructor(

@@ -1,7 +1,9 @@
 import "server-only";
 import { Prisma } from "@/generated/prisma/client";
 import { ZodError } from "zod";
-import { unstable_rethrow } from "next/navigation";
+// Import the server implementation directly so route handlers also run under Bun's
+// react-server condition, where next/navigation pulls in the client router context.
+import { unstable_rethrow } from "next/dist/client/components/unstable-rethrow";
 import { AppError } from "@/lib/core/errors";
 import { errorResponse } from "@/lib/core/response";
 
