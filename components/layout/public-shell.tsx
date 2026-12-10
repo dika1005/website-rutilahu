@@ -10,10 +10,6 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/co
 
 const navigation = [
   { href: "/", label: "Beranda" },
-  { href: "/#statistik", label: "Statistik" },
-  { href: "/#sebaran", label: "Sebaran" },
-  { href: "/informasi#penilaian", label: "Penilaian" },
-  { href: "/informasi#syarat", label: "Syarat dan alur" },
   { href: "/informasi", label: "Informasi program" },
 ];
 
@@ -25,14 +21,14 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
     <header className="sticky top-0 z-40 border-b bg-background/95">
       <div className="public-width flex min-h-20 items-center justify-between gap-6 py-3">
         <Brand />
-        <nav aria-label="Navigasi publik" className="hidden items-center gap-5 xl:flex">
+        <nav aria-label="Navigasi publik" className="hidden items-center gap-7 md:flex">
           {navigation.map(link => <Link key={link.href} href={link.href} aria-current={path === link.href ? "page" : undefined} className={`flex min-h-11 items-center text-sm transition-colors hover:text-gold-ink ${path === link.href ? "font-medium text-gold-ink" : "text-muted-foreground"}`}>{link.label}</Link>)}
         </nav>
         <div className="flex shrink-0 items-center gap-2">
-          <Link href="/login" className="hidden min-h-11 items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/85 sm:flex">Masuk petugas</Link>
+          <Link href="/login" className="hidden min-h-11 items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/85 md:flex">Masuk petugas</Link>
           <ThemeToggle />
           <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
-            <SheetTrigger asChild><Button variant="outline" size="icon" className="xl:hidden" aria-label="Buka menu publik"><Menu aria-hidden /></Button></SheetTrigger>
+            <SheetTrigger asChild><Button variant="outline" size="icon" className="md:hidden" aria-label="Buka menu publik"><Menu aria-hidden /></Button></SheetTrigger>
             <SheetContent side="right" className="flex w-80 max-w-[calc(100vw-2rem)] flex-col">
               <SheetHeader><SheetTitle>Navigasi</SheetTitle></SheetHeader>
               <nav aria-label="Navigasi publik" className="flex flex-col gap-1 px-4">
