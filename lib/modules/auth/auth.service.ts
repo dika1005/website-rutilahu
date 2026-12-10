@@ -7,7 +7,8 @@ import type { LoginInput } from "@/lib/modules/auth/auth.schema";
 
 export async function login(input: LoginInput) {
   const user = await findUserForLogin(input.email);
-  const validPassword = user ? await verifyPassword(input.password, user.passwordHash) : false;
+  const fallbackHash = "scrypt$32768$8$1$" + "0".repeat(32) + "$" + "0".repeat(128);
+  const validPassword = await verifyPassword(input.password, user?.passwordHash ?? fallbackHash);
 
   if (!user || !user.aktif || !validPassword) throw new UnauthorizedError("Email atau password salah.");
 

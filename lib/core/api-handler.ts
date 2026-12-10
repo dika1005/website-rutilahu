@@ -1,10 +1,12 @@
 import "server-only";
 import { Prisma } from "@/generated/prisma/client";
 import { ZodError } from "zod";
+import { unstable_rethrow } from "next/navigation";
 import { AppError } from "@/lib/core/errors";
 import { errorResponse } from "@/lib/core/response";
 
 export function handleApiError(error: unknown) {
+  unstable_rethrow(error);
   if (error instanceof AppError) {
     return errorResponse(error.status, error.code, error.message, error.details);
   }
@@ -14,6 +16,7 @@ export function handleApiError(error: unknown) {
   }
   if (error instanceof Prisma.PrismaClientKnownRequestError) {
     switch (error.code) {
+      case "P2034": return errorResponse(409, "CONCURRENT_UPDATE", "Data sedang berubah. Coba kembali.");
       case "P2002": return errorResponse(409, "CONFLICT", "Data sudah terdaftar.");
       case "P2003": return errorResponse(409, "CONFLICT", "Relasi data tidak valid atau masih digunakan.");
       case "P2025": return errorResponse(404, "NOT_FOUND", "Data tidak ditemukan.");

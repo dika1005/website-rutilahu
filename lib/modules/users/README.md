@@ -1,3 +1,5 @@
-# Users module
+# users
 
-Tempat untuk pengelolaan akun oleh admin, perubahan role, dan penonaktifan pengguna. Service harus memeriksa agar admin tidak menonaktifkan akun secara tidak sengaja tanpa aturan bisnis yang jelas.
+Admin membuat, memperbarui, dan menonaktifkan akun. Penonaktifan/password baru mencabut sesi; admin aktif terakhir dilindungi transaksi serializable.
+
+Lihat docs/API Tahap 1 - Penggunaan.md.

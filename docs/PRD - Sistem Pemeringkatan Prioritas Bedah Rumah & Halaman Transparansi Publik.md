@@ -135,6 +135,10 @@ Formulir pengaduan, daftar penerima yang telah ditetapkan (bila ada dasar hukum)
 2. Apakah daftar penerima boleh dipublikasikan, dan dalam bentuk apa.
 3. Siapa yang berwenang menyetujui data sebelum tampil di halaman publik.
 
-4. Rumus dinas lengkap: skala tiap komponen, pemetaan kerusakan, pembulatan, dan batas kategori ringan/sedang/berat.
+4. Rumus sudah dikonfirmasi: `S = 0,6 K + 0,35 N + 0,05 R`; hasil Excel lama dihitung ulang. Kategori mencakup Baik (<1), Ringan (<2), Sedang (<3), dan Berat (>=3).
 5. Sumber resmi total RTLH, kuota, realisasi, serta rincian kecamatan dan tanggal acuannya.
 6. Cakupan wilayah sampel harus dibedakan secara jelas dari statistik seluruh kabupaten.
+
+## 15. Konfirmasi data dinas
+
+Tahun dalam data sumber adalah tahun penerimaan bantuan, bukan tahun survei atau penilaian. Keduanya disimpan terpisah. Indikator belum menerima bantuan serupa dalam 10 tahun terakhir ditampilkan untuk membantu verifikasi; status bantuan yang kosong tidak dianggap belum menerima. Air minum dan sanitasi dicatat sebagai fitur survei di luar rumus dinas saat ini. Implementasi backend Tahap 1 memakai rumus dinas dan hasil model/SHAP masih null.

@@ -1,3 +1,5 @@
-# Houses module
+# houses
 
-Tempat untuk daftar rumah, detail anonim, koreksi petugas, filter, urutan skor dinas, dan mapper respons yang memastikan data pribadi tidak keluar.
+Daftar berfilter dan paginasi dalam satu dataset, detail anonim, indikator jeda bantuan, dan koreksi. Mapper mengirim skor sebagai angka dan mempertahankan null ML/SHAP.
+
+Lihat docs/API Tahap 1 - Penggunaan.md.

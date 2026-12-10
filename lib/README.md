@@ -4,6 +4,6 @@
 
 Kode lintas domain berada di `lib/core`. Akses database berada di `lib/db`. Kode bisnis dikelompokkan di `lib/modules`, sehingga schema, repository, service, dan mapper untuk satu fitur tetap berdekatan.
 
-Route yang baru dibuat masih mengembalikan `501 NOT_IMPLEMENTED`. Ini sengaja supaya path API sudah terlihat dan tidak memberikan data palsu sebelum service-nya ditulis.
+Seluruh route Tahap 1 sudah tersambung ke validasi, otorisasi, service, dan database. Jalankan `bun run worker` agar dataset yang mengantre diproses. Dokumentasi request dan template ada di `docs/API Tahap 1 - Penggunaan.md`. ML/SHAP belum diterapkan.
 
 File helper lama di root `lib` dipertahankan sebagai re-export sementara agar import yang sudah ada tidak rusak. Kode baru gunakan `@/lib/core/*`, `@/lib/db/prisma`, dan `@/lib/modules/*`.

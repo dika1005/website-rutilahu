@@ -1,3 +1,5 @@
-# Publications module
+# publications
 
-Tempat untuk membuat draft agregat, menyetujui publikasi, dan menarik publikasi dari halaman publik. Data agregat kecil harus diproses sebelum dikembalikan ke publik.
+Draft berasal dari statistik resmi tahunan. Sel kecil disamarkan; rincian kecamatan dihilangkan bila ada sel kecil. Approval/penarikan dan pergantian versi berjalan dalam transaksi.
+
+Lihat docs/API Tahap 1 - Penggunaan.md.

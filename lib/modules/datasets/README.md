@@ -1,3 +1,5 @@
-# Datasets module
+# datasets
 
-Tempat untuk validasi unggahan Excel, laporan validasi, status proses, dan pemanggilan service model pada Tahap 2. Query Prisma berada di `dataset.repository.ts`; alur bisnis berada di `dataset.service.ts`.
+Validasi Excel anonim, antrean persisten, worker skor dinas 60/35/5, status dan laporan validasi. Jalankan bun run worker.
+
+Lihat docs/API Tahap 1 - Penggunaan.md.

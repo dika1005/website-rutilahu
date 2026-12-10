@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, mock, spyOn, test } from "bun:test";
 import { SignJWT } from "jose";
 import { z } from "zod";
+import { redirect } from "next/navigation";
 
 mock.module("server-only", () => ({}));
 
@@ -109,6 +110,11 @@ test("error internal dan Prisma tidak membocorkan pesan sensitif", async () => {
   }
   expect(noContentResponse().status).toBe(204);
   expect(await noContentResponse().text()).toBe("");
+});
+
+test("wrapper meneruskan control flow Next.js tanpa mengubahnya menjadi 500", async () => {
+  const handler = withApiHandler(async () => redirect("/login"));
+  await expect(handler()).rejects.toThrow("NEXT_REDIRECT");
 });
 
 test("akun nonaktif dan perubahan role dicek melalui database", async () => {

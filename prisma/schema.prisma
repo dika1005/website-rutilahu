@@ -26,6 +26,7 @@ enum DatasetStatus {
 }
 
 enum Kategori {
+  BAIK
   RINGAN
   SEDANG
   BERAT
@@ -72,6 +73,15 @@ model Session {
   @@index([userId, revokedAt])
   @@index([expiresAt])
   @@map("sessions")
+}
+
+model LoginThrottle {
+  key      String   @id @db.Char(64)
+  attempts Int      @default(0)
+  resetAt  DateTime
+
+  @@index([resetAt])
+  @@map("login_throttles")
 }
 
 // ---------- Dataset hasil unggahan Excel ----------
@@ -146,15 +156,17 @@ model Rumah {
   desa      String @db.VarChar(100)
 
   // Fitur non-fisik (rezim utama model)
-  desil          Int?
-  pekerjaan      String?  @db.VarChar(100)
-  penghasilan    Decimal? @db.Decimal(12, 2)
-  luasBangunan   Decimal? @db.Decimal(8, 2)
-  jumlahPenghuni Int?
-  kepemilikan    String?  @db.VarChar(50)
-  legalitasLahan String?  @db.VarChar(50)
-  sumberAirMinum String?  @db.VarChar(100)
-  sanitasi       String?  @db.VarChar(100)
+  desil                Int?
+  pekerjaan            String?  @db.VarChar(100)
+  penghasilan          Decimal? @db.Decimal(12, 2)
+  luasBangunan         Decimal? @db.Decimal(8, 2)
+  jumlahPenghuni       Int?
+  kepemilikan          String?  @db.VarChar(50)
+  legalitasLahan       String?  @db.VarChar(50)
+  sumberAirMinum       String?  @db.VarChar(100)
+  sanitasi             String?  @db.VarChar(100)
+  sudahDitangani       Boolean? // null berarti status belum diketahui
+  tahunBantuanTerakhir Int?
 
   // Komponen fisik (kolom/balok, atap, dinding, lantai, kecukupan ruang)
   komponenFisik Json

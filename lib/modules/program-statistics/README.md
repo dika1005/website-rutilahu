@@ -1,3 +1,5 @@
-# Statistik program
+# program-statistics
 
-Modul ini akan memvalidasi dan menyimpan sumber agregat resmi tahunan melalui endpoint admin. Total RTLH, kuota, realisasi, dan agregat kecamatan tidak dihitung dari sampel dataset penelitian. Lihat `docs/Keputusan Backend Tahap 1.md` untuk kontrak dan aturan snapshot publikasi.
+Admin menyimpan total resmi dan rincian kecamatan dengan validasi konsistensi. Angka resmi tidak berasal dari jumlah baris sampel penelitian.
+
+Lihat docs/API Tahap 1 - Penggunaan.md.

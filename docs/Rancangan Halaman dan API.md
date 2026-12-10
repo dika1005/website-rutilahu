@@ -153,7 +153,9 @@ Nama, NIK, dan alamat tidak ikut dalam respons.
 11. **Versi publikasi.** Satu snapshot aktif per tahun, ditandai `tahunAktif` unik. Snapshot approved tidak diedit. Approval pengganti dan penarikan dilakukan dalam transaksi.
 12. **Parameter publik.** Kedua endpoint statistik menerima `tahun` opsional; tanpa tahun memakai periode aktif terbaru. Respons menyertakan tahun, ID publikasi, dan `is_dummy`.
 13. **Kontrak respons.** Contoh rumah di atas merupakan isi properti `data` dalam envelope `{ success, message, data }`. Field database camelCase dan enum uppercase dipetakan menjadi snake_case dan kategori lowercase. Prisma Decimal dikonversi eksplisit menjadi angka; `null` hasil model tetap dipertahankan.
-14. **Aturan skor belum lengkap.** Bobot 60/35/5 tersedia, tetapi skala, pemetaan komponen, pembulatan, dan ambang kategori harus dikonfirmasi. Proses menolak konfigurasi yang belum lengkap; tidak membuat ambang rekaan.
+14. **Aturan skor dikonfirmasi.** Rumus `S = 0,6 K + 0,35 N + 0,05 R`; kategori <1 baik, <2 ringan, <3 sedang, selebihnya berat pada rentang 0–4. Skor lama di Excel dihitung ulang.
+15. **Riwayat bantuan.** Tahun penerimaan bantuan disimpan terpisah dari tahun penilaian dataset. Status kosong tetap belum diketahui. Indikator jeda 10 tahun tidak masuk rumus dinas.
+16. **Implementasi Tahap 1 tersedia.** Seluruh route sudah tersambung. Panduan request, template Excel, worker, dan akun awal ada di [API Tahap 1 - Penggunaan](API%20Tahap%201%20-%20Penggunaan.md).
 
 ---
 
