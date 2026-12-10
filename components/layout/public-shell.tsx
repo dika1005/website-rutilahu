@@ -12,8 +12,8 @@ const navigation = [
   { href: "/", label: "Beranda" },
   { href: "/#statistik", label: "Statistik" },
   { href: "/#sebaran", label: "Sebaran" },
-  { href: "/#penilaian", label: "Penilaian" },
-  { href: "/#syarat", label: "Syarat" },
+  { href: "/informasi#penilaian", label: "Penilaian" },
+  { href: "/informasi#syarat", label: "Syarat dan alur" },
   { href: "/informasi", label: "Informasi program" },
 ];
 
