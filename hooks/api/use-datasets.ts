@@ -6,18 +6,19 @@ import { queryPolicy } from "@/lib/query/policies";
 import { sessionStore } from "@/lib/api/session";
 import { ApiError } from "@/lib/api/error";
 import { datasetService } from "@/services/dataset.service";
-import type { PaginationParams, QuerySettings } from "@/types/api";
-import type { DatasetStatus, UploadDatasetInput } from "@/types/dataset";
+import type { QuerySettings } from "@/types/api";
+import type { DatasetFilters, DatasetStatus, UploadDatasetInput } from "@/types/dataset";
 import { useApiSession } from "./use-api-session";
 
 const inProgress = (status?: DatasetStatus) => status === "MENUNGGU" || status === "DIPROSES";
 
-export function useDatasets(params: PaginationParams = {}, settings: QuerySettings = {}) {
+export function useDatasets(params: DatasetFilters = {}, settings: QuerySettings = {}) {
   const session = useApiSession();
   return useQuery({
     queryKey: queryKeys.datasets.list(session.scope, params),
     queryFn: ({ signal }) => datasetService.list(params, { signal }),
     enabled: session.isAuthenticated && settings.enabled !== false,
+    refetchInterval: state => state.state.data?.data.some(row => inProgress(row.status)) ? queryPolicy.datasetPollInterval : false,
   });
 }
 

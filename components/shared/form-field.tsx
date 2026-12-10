@@ -17,7 +17,7 @@ export function SelectField({ id, label, error, description, value, onChange, op
   value: string; onChange: (value: string) => void; options: { value: string; label: string }[]; placeholder?: string; disabled?: boolean;
 }) {
   return <FormField id={id} label={label} error={error} description={description}><Select value={value} onValueChange={onChange} disabled={disabled}>
-    <SelectTrigger id={id} aria-invalid={!!error} aria-describedby={error ? `${id}-error` : undefined}><SelectValue placeholder={placeholder} /></SelectTrigger>
+    <SelectTrigger id={id} aria-invalid={!!error} aria-describedby={error ? `${id}-error` : description ? `${id}-hint` : undefined}><SelectValue placeholder={placeholder} /></SelectTrigger>
     <SelectContent><SelectGroup>{options.map(option => <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>)}</SelectGroup></SelectContent>
   </Select></FormField>;
 }

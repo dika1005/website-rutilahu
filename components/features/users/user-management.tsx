@@ -19,14 +19,15 @@ import { getErrorMessage } from "@/lib/api/error";
 import type { User } from "@/types/user";
 import { toast } from "sonner";
 
-const schema = z.object({ nama: z.string().trim().min(1, "Nama wajib diisi."), email: z.email("Email tidak valid."), password: z.string().min(12, "Password minimal 12 karakter."), role: z.enum(["PETUGAS", "ADMIN"]) });
+const schema = z.object({ nama: z.string().trim().min(1, "Nama wajib diisi.").max(100), email: z.email("Email tidak valid."), password: z.string().min(12, "Password minimal 12 karakter.").max(128), role: z.enum(["PETUGAS", "ADMIN"]) });
+const editSchema = schema.extend({ password: z.union([z.literal(""), schema.shape.password]) });
 type Values = z.infer<typeof schema>;
 const roleOptions = [{ value: "PETUGAS", label: "Petugas dinas" }, { value: "ADMIN", label: "Admin / kepala" }];
 
 export function UserManagement() {
   const [page, setPage] = useState(1); const [editing, setEditing] = useState<User | null>(null); const [creating, setCreating] = useState(false); const [deactivating, setDeactivating] = useState<User | null>(null);
   const query = useUsers({ page, limit: 20 }); const create = useCreateUser(); const update = useUpdateUser(); const deactivate = useDeactivateUser();
-  const form = useForm<Values>({ resolver: zodResolver(schema), defaultValues: { nama: "", email: "", password: "", role: "PETUGAS" } });
+  const form = useForm<Values>({ resolver: zodResolver(editing ? editSchema : schema), defaultValues: { nama: "", email: "", password: "", role: "PETUGAS" } });
   const selectedRole = useWatch({ control: form.control, name: "role" });
   const openCreate = () => { form.reset({ nama: "", email: "", password: "", role: "PETUGAS" }); setCreating(true); setEditing(null); };
   const openEdit = (user: User) => { form.reset({ nama: user.nama, email: user.email, password: "", role: user.role }); setEditing(user); setCreating(false); };

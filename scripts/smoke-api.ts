@@ -63,6 +63,10 @@ try {
   await body(await processRoute.POST(req("datasets/process", "POST", staffToken), ctx(uploaded.id)), 202);
   assert.equal(await processNextDataset(uploaded.id), true);
   assert.equal((await body(await datasetRoute.GET(req("datasets", "GET", staffToken), ctx(uploaded.id)))).data.status, "SELESAI");
+  const completed = await body(await datasetsRoute.GET(req("datasets?status=SELESAI&limit=100", "GET", staffToken)));
+  assert.ok(completed.data.some((row: { id: number }) => row.id === uploaded.id));
+  assert.ok(completed.data.every((row: { status: string }) => row.status === "SELESAI"));
+  await body(await datasetsRoute.GET(req("datasets?status=unknown", "GET", staffToken)), 422);
   const list = await body(await housesRoute.GET(req(`houses?dataset_id=${uploaded.id}`, "GET", staffToken)));
   assert.deepEqual(list.data.map((h: { skor_dinas: number }) => h.skor_dinas), [3.2, 2.75]);
   assert.equal(list.data[0].memenuhi_jeda_bantuan, false);
@@ -72,6 +76,12 @@ try {
   await body(await houseRoute.GET(req("houses", "GET", staffToken), ctx(list.data[0].id)));
   const corrected = await body(await correctionRoute.PUT(req("correction", "PUT", staffToken, { kategori_koreksi: "sedang", catatan: "Catatan sintetis" }), ctx(list.data[0].id)));
   assert.equal(corrected.data.koreksi.kategori_koreksi, "sedang");
+  const cleared = await body(await correctionRoute.PUT(req("correction", "PUT", staffToken, { kategori_koreksi: null, catatan: "Catatan tanpa kategori" }), ctx(list.data[0].id)));
+  assert.equal(cleared.data.koreksi.kategori_koreksi, null);
+  const partialVillage = await body(await housesRoute.GET(req(`houses?dataset_id=${uploaded.id}&desa=ont`, "GET", staffToken)));
+  assert.equal(partialVillage.meta.total, 2);
+  const ascending = await body(await housesRoute.GET(req(`houses?dataset_id=${uploaded.id}&sort=skor_dinas&direction=asc`, "GET", staffToken)));
+  assert.deepEqual(ascending.data.map((h: { skor_dinas: number }) => h.skor_dinas), [2.75, 3.2]);
   const statistics = { total_rtlh: 20, kuota: 10, realisasi: 5, sumber: "Sumber sintetis", is_dummy: true, per_kecamatan: [{ kecamatan: "Contoh", total_rtlh: 20, kuota: 10, realisasi: 5 }] };
   const stats = await body(await statsRoute.PUT(req("statistics", "PUT", adminToken, statistics), { params: Promise.resolve({ tahun: String(year) }) })); statsId = stats.data.id;
   const draft = (await body(await draftRoute.POST(req("draft", "POST", adminToken, { dataset_id: uploaded.id })), 201)).data;

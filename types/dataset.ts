@@ -1,4 +1,6 @@
+import type { PaginationParams } from "./api";
 export type DatasetStatus = "DIUNGGAH" | "MENUNGGU" | "DIPROSES" | "SELESAI" | "GAGAL";
+export type DatasetFilters = PaginationParams & { status?: DatasetStatus };
 export type DatasetValidation = {
   errors: { row: number; field: string; message: string }[];
   warnings: string[];

@@ -1,10 +1,10 @@
 import { apiClient } from "@/lib/api/client";
 import { endpoints } from "@/lib/api/endpoints";
-import type { PaginationParams, RequestOptions } from "@/types/api";
-import type { Dataset, ProcessDatasetResult, UploadDatasetInput } from "@/types/dataset";
+import type { RequestOptions } from "@/types/api";
+import type { Dataset, DatasetFilters, ProcessDatasetResult, UploadDatasetInput } from "@/types/dataset";
 
 export const datasetService = {
-  list: (params: PaginationParams = {}, options?: RequestOptions) =>
+  list: (params: DatasetFilters = {}, options?: RequestOptions) =>
     apiClient.list<Dataset>(endpoints.datasets.list, { ...options, query: params }),
   detail: (id: number, options?: RequestOptions) =>
     apiClient.request<Dataset>(endpoints.datasets.detail(id), options),

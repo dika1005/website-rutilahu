@@ -25,6 +25,6 @@ export const GET = withApiHandler(async (request: Request) => {
   const orderBy: import("@/generated/prisma/client").Prisma.RumahOrderByWithRelationInput[] = sort === "desa"
     ? [{ desa: direction }, { id: "asc" }]
     : [{ skorDinas: direction }, { id: "asc" }];
-  const [houses, total] = await findHouses({ datasetId, kategoriDinas, desa }, p.skip, p.take, orderBy);
+  const [houses, total] = await findHouses({ datasetId, kategoriDinas, desa: desa ? { contains: desa } : undefined }, p.skip, p.take, orderBy);
   return successResponse(houses.map(h => mapHouse(h, dataset.tahun)), { meta: paginationMeta(total, p) });
 });

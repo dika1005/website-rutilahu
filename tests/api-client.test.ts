@@ -218,6 +218,7 @@ describe("cache API", () => {
     expect(base).not.toEqual(queryKeys.houses.list(1, { dataset_id: 6 }));
     expect(base).not.toEqual(queryKeys.houses.list(1, { dataset_id: 5, page: 2 }));
     expect(base).not.toEqual(queryKeys.houses.list(1, { dataset_id: 5, kategori: "berat" }));
+    expect(queryKeys.datasets.list(1, {})).not.toEqual(queryKeys.datasets.list(1, { status: "SELESAI" }));
     expect(queryKeys.public.summary({ tahun: 2026 })).not.toEqual(queryKeys.public.summary({ tahun: 2025 }));
   });
 

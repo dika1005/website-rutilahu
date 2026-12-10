@@ -14,7 +14,7 @@ export async function readHouse(id: number) {
 }
 export async function saveCorrection(id: number, input: z.infer<typeof correctionSchema>, userId: number) {
   await readHouse(id);
-  const data = { kategoriKoreksi: input.kategori_koreksi?.toUpperCase() as Kategori | null,
+  const data = { kategoriKoreksi: (input.kategori_koreksi?.toUpperCase() as Kategori | undefined) ?? null,
     catatan: input.catatan, petugasId: userId };
   await prisma.koreksi.upsert({ where: { rumahId: id }, create: { rumahId: id, ...data }, update: data });
   return readHouse(id);

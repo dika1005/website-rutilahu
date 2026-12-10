@@ -26,9 +26,9 @@ export function LoginForm() {
   useEffect(() => { if (user.data?.data) router.replace("/dashboard"); }, [router, user.data]);
   const submit = form.handleSubmit(async values => {
     try {
-      const response = await login.mutateAsync(values);
+      await login.mutateAsync(values);
       toast.success("Login berhasil.");
-      router.replace(response.data.user.role === "ADMIN" ? "/dashboard/publikasi" : "/dashboard/rumah");
+      router.replace("/dashboard");
     } catch (error) {
       if (error instanceof ApiError && error.details.length) for (const detail of error.details) form.setError(detail.field as keyof LoginValues, { message: detail.message });
       else toast.error(getErrorMessage(error));
