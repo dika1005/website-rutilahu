@@ -19,7 +19,7 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
   return <div className="flex min-h-dvh flex-col">
     <a href="#konten" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-background focus:p-4">Ke konten utama</a>
     <header className="sticky top-0 z-40 border-b bg-background/95">
-      <div className="public-width flex min-h-20 items-center justify-between gap-6 py-3">
+      <div className="public-width flex h-20 items-center justify-between gap-6 py-3">
         <Brand />
         <nav aria-label="Navigasi publik" className="hidden items-center gap-7 md:flex">
           {navigation.map(link => <Link key={link.href} href={link.href} aria-current={path === link.href ? "page" : undefined} className={`flex min-h-11 items-center text-sm transition-colors hover:text-gold-ink ${path === link.href ? "font-medium text-gold-ink" : "text-muted-foreground"}`}>{link.label}</Link>)}
@@ -40,10 +40,10 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
         </div>
       </div>
     </header>
-    <main id="konten" className="public-width flex-1 py-8 sm:py-12 lg:py-16">{children}</main>
+    <main id="konten" className="public-content public-width flex-1 py-8 sm:py-12 lg:py-16">{children}</main>
     <footer className="border-t bg-background/65">
       <div className="public-width flex flex-col gap-5 py-6 sm:flex-row sm:items-center sm:justify-between">
-        <div><p className="font-medium">Disperkimtan Kabupaten Kuningan</p><p className="text-xs text-muted-foreground">Informasi program perbaikan rumah dan prioritas penanganan.</p></div>
+        <div><p className="font-medium">Disperkimtan Kabupaten Kuningan</p><p className="text-xs text-muted-foreground">Informasi program perbaikan rumah dan prioritas penanganan.</p><a href="https://disperkimtan.kuningankab.go.id/" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-sm text-muted-foreground hover:text-gold-ink">Situs resmi dinas<span className="sr-only"> (tab baru)</span></a></div>
         <nav aria-label="Tautan footer" className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted-foreground">
           <Link href="/" className="flex min-h-11 items-center hover:text-gold-ink">Beranda</Link>
           <Link href="/informasi" className="flex min-h-11 items-center hover:text-gold-ink">Informasi program</Link>
