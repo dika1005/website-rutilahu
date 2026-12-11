@@ -30,6 +30,13 @@ bun run test:integration
 bun run build
 ```
 
+Jika server pengembangan masih berjalan, gunakan folder build terpisah agar cache pengembangan tetap tersedia:
+
+```bash
+NEXT_BUILD_DIR=.next/production-check bun run build
+NEXT_BUILD_DIR=.next/production-check bun run start --port 3100
+```
+
 `test:integration` menggunakan database lokal dan membersihkan akun, dataset, statistik, serta publikasi sintetis setelah selesai. Kredensial admin baru dibuat hanya jika `ADMIN_NAME`, `ADMIN_EMAIL`, dan `ADMIN_PASSWORD` diisi, melalui `bun run admin:create`.
 
 ## Struktur client
@@ -44,3 +51,11 @@ bun run build
 - `lib/api/` berisi client HTTP, endpoint, sesi, dan error.
 
 Detail penggunaan lapisan API ada di [docs/Arsitektur Client API.md](docs/Arsitektur%20Client%20API.md).
+
+## Menu dan alur kerja
+
+Admin memiliki menu Dashboard, Statistik program, Publikasi, dan Kelola akun. Isi statistik untuk tahun dataset, buat draft publikasi, lalu tinjau dan setujui angkanya.
+
+Petugas memiliki menu Dashboard, Unggah data, Riwayat dataset, dan Urutan rumah. Unggah Excel, periksa laporan validasi, proses dataset, lalu tinjau hasil dan isi koreksi. Riwayat dataset menyediakan filter status dan tautan untuk melanjutkan setiap unggahan. Dashboard memperbarui ringkasan otomatis selama ada dataset dalam antrean atau diproses.
+
+Konfigurasi menu bersama berada di `lib/ui/dashboard.ts`. Setiap `page.tsx` hanya merender komponen fitur; autentikasi, cache, dan request tetap melalui hook dan service.

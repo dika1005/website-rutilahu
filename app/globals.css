@@ -55,7 +55,7 @@
   --paper-haze: oklch(.94 .032 87 / .48);
   --destructive: oklch(.48 .125 27);
   --border: oklch(.9 .01 84);
-  --input: oklch(.7 .012 82);
+  --input: oklch(.65 .012 82);
   --chart-1: oklch(.53 .065 77);
   --chart-2: oklch(.72 .075 86);
   --chart-3: oklch(.84 .055 89);

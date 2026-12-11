@@ -32,3 +32,10 @@ export type UploadDatasetInput = {
   is_dummy: boolean;
 };
 export type ProcessDatasetResult = { id: number; status: DatasetStatus };
+export type DatasetOverview = {
+  recent: Dataset[];
+  total: number;
+  completed: number;
+  inProgress: number;
+  latestCompleted: Dataset | null;
+};

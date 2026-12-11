@@ -17,7 +17,7 @@ const schema = z.object({ sumber: z.string().trim().min(1, "Sumber wajib diisi."
   if (new Set(names).size !== names.length) ctx.addIssue({ code: "custom", path: ["sumber"], message: "Nama kecamatan tidak boleh duplikat." });
 });
 const emptyRow = { kecamatan: "", total_rtlh: 0, kuota: 0, realisasi: 0 };
-export function StatisticsForm({ year, onSaved }: { year: number; onSaved: () => void }) {
+export function StatisticsForm({ year }: { year: number }) {
   const query = useProgramStatistics(year);
   const save = useSaveProgramStatistics();
   const form = useForm<z.input<typeof schema>, unknown, z.output<typeof schema>>({ resolver: zodResolver(schema), defaultValues: { sumber: "", is_dummy: false, per_kecamatan: [emptyRow] } });
@@ -27,7 +27,7 @@ export function StatisticsForm({ year, onSaved }: { year: number; onSaved: () =>
   }, [query.data, form]);
   const submit = form.handleSubmit(async values => {
     const total = (field: "total_rtlh" | "kuota" | "realisasi") => values.per_kecamatan.reduce((sum, row) => sum + row[field], 0);
-    try { await save.mutateAsync({ year, input: { ...values, total_rtlh: total("total_rtlh"), kuota: total("kuota"), realisasi: total("realisasi") } }); toast.success("Statistik tersimpan. Anda dapat membuat draft publikasi."); onSaved(); }
+    try { await save.mutateAsync({ year, input: { ...values, total_rtlh: total("total_rtlh"), kuota: total("kuota"), realisasi: total("realisasi") } }); toast.success("Statistik tersimpan. Anda dapat membuat draft publikasi."); }
     catch (error) { toast.error(getErrorMessage(error)); }
   });
   if (query.isPending) return <DataLoading />;

@@ -12,6 +12,19 @@ import { useApiSession } from "./use-api-session";
 
 const inProgress = (status?: DatasetStatus) => status === "MENUNGGU" || status === "DIPROSES";
 
+export function useDatasetOverview() {
+  const session = useApiSession();
+  return useQuery({
+    queryKey: queryKeys.datasets.overview(session.scope),
+    queryFn: ({ signal }) => datasetService.overview({ signal }),
+    enabled: session.isAuthenticated,
+    refetchInterval: state => {
+      if (state.state.error instanceof ApiError && !state.state.error.retryable) return false;
+      return state.state.data?.inProgress ? queryPolicy.datasetPollInterval : false;
+    },
+  });
+}
+
 export function useDatasets(params: DatasetFilters = {}, settings: QuerySettings = {}) {
   const session = useApiSession();
   return useQuery({

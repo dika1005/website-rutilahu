@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
 import { FileUp } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -13,10 +15,10 @@ import { PageHeading } from "@/components/shared/page-heading";
 import { DatasetWorkflow } from "@/components/shared/dataset-workflow";
 import { DataError, DataLoading } from "@/components/shared/data-state";
 import { UploadResult } from "./upload-result";
-import { DatasetHistory } from "./dataset-history";
-import { useDataset, useDatasets, useProcessDataset, useUploadDataset } from "@/hooks/api/use-datasets";
+import { useDataset, useProcessDataset, useUploadDataset } from "@/hooks/api/use-datasets";
 import { getErrorMessage } from "@/lib/api/error";
 import { parseDatasetId } from "@/lib/ui/dataset";
+import { useHashScroll } from "@/hooks/use-hash-scroll";
 import { toast } from "sonner";
 
 const schema = z.object({ nama: z.string().trim().min(1, "Nama dataset wajib diisi.").max(150), tahun: z.coerce.number().int().min(2000).max(2100), kecamatan: z.string().trim().min(1, "Kecamatan wajib diisi.").max(100), desa: z.string().trim().min(1, "Desa wajib diisi.").max(100) });
@@ -25,15 +27,14 @@ export function UploadForm() {
   const params = useSearchParams();
   const [file, setFile] = useState<File | null>(null);
   const [uploadedId, setUploadedId] = useState<number | null>(null);
-  const [page, setPage] = useState(1);
   const [dummy, setDummy] = useState(false);
   const [fileVersion, setFileVersion] = useState(0);
   const selected = parseDatasetId(params.get("dataset_id")) ?? uploadedId;
   const form = useForm<Values, unknown, z.output<typeof schema>>({ resolver: zodResolver(schema), defaultValues: { nama: "", tahun: new Date().getFullYear(), kecamatan: "", desa: "" } });
-  const datasets = useDatasets({ page, limit: 10 });
   const upload = useUploadDataset();
   const process = useProcessDataset();
   const detail = useDataset(selected);
+  useHashScroll(detail.data?.data.id);
   const previousStatus = useRef<string | undefined>(undefined);
   useEffect(() => {
     const status = detail.data?.data.status;
@@ -45,7 +46,7 @@ export function UploadForm() {
     if (!file.name.toLowerCase().endsWith(".xlsx") || !file.size || file.size > 5 * 1024 * 1024) { toast.error("Gunakan file .xlsx yang tidak kosong, maksimal 5 MB."); return; }
     try {
       const response = await upload.mutateAsync({ ...values, file, is_dummy: dummy });
-      setUploadedId(response.data.id); setPage(1);
+      setUploadedId(response.data.id);
       window.history.replaceState(null, "", `/dashboard/unggah?dataset_id=${response.data.id}#hasil-validasi`);
       form.reset(); setFile(null); setDummy(false); setFileVersion(value => value + 1);
       toast.success(response.data.jumlahBarisInvalid ? "Validasi selesai. Perbaiki baris yang ditandai." : "Semua baris valid. Lanjutkan dengan Proses dataset.");
@@ -57,7 +58,7 @@ export function UploadForm() {
     catch (error) { toast.error(getErrorMessage(error)); }
   };
   return <div className="page-stack">
-    <PageHeading title="Unggah data" description="Validasi file terlebih dahulu, proses skor, lalu tinjau urutan rumah." />
+    <PageHeading title="Unggah data" description="Validasi file terlebih dahulu, proses skor, lalu tinjau urutan rumah." action={<Button asChild variant="outline"><Link href="/dashboard/dataset">Riwayat dataset</Link></Button>} />
     <DatasetWorkflow />
     <Card><CardHeader><CardTitle>1. Unggah dan validasi Excel</CardTitle><CardDescription>Satu file untuk satu desa. File .xlsx maksimal 5 MB; kolom nama, NIK, dan alamat tidak disimpan.</CardDescription></CardHeader>
       <CardContent><form onSubmit={submit} noValidate><FieldGroup>
@@ -76,6 +77,5 @@ export function UploadForm() {
       </FieldGroup></form></CardContent>
     </Card>
     {selected && (detail.isPending ? <DataLoading /> : detail.isError ? <DataError error={detail.error} retry={() => void detail.refetch()} /> : <UploadResult dataset={detail.data.data} onProcess={processSelected} processing={process.isPending} />)}
-    <DatasetHistory query={datasets} onPage={setPage} />
   </div>;
 }

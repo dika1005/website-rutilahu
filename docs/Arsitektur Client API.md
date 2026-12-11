@@ -29,7 +29,7 @@ Dependensi baru: `@tanstack/react-query`, dipasang menggunakan `bun add @tanstac
 | Fitur | Hook |
 | --- | --- |
 | Sesi | `useApiSession`, `useCurrentUser`, `useLogin`, `useLogout` |
-| Dataset | `useDatasets`, `useDataset`, `useUploadDataset`, `useProcessDataset` |
+| Dataset | `useDatasets`, `useDataset`, `useDatasetOverview`, `useUploadDataset`, `useProcessDataset` |
 | Rumah | `useHouses`, `useHouse`, `useCorrectHouse` |
 | Pengguna | `useUsers`, `useCreateUser`, `useUpdateUser`, `useDeactivateUser` |
 | Publik | `usePublicSummary`, `usePublicDistricts`, `useProgramInfo` |
@@ -37,6 +37,8 @@ Dependensi baru: `@tanstack/react-query`, dipasang menggunakan `bun add @tanstac
 | Statistik resmi | `useProgramStatistics`, `useSaveProgramStatistics` |
 
 Hook mengembalikan hasil TanStack Query. Gunakan `data?.data` untuk isi respons, `data?.meta` untuk paginasi, `isLoading` untuk request awal, `isFetching` untuk pembaruan, `error` untuk galat, dan `refetch()` untuk coba lagi. Mutasi menyediakan `mutate`, `mutateAsync`, `isPending`, `error`, dan `reset`.
+
+`useDatasetOverview` mengembalikan data gabungan langsung pada `data`: `recent`, `total`, `completed`, `inProgress`, dan `latestCompleted`. Service menggabungkan request daftar yang sudah tersedia; hook memperbarui seluruh ringkasan setiap dua detik selama ada antrean/proses, sehingga jumlah selesai dan hasil terbaru ikut berubah bersama.
 
 `page.tsx` cukup mengimpor komponen fitur. Komponen fitur mengimpor hook, bukan menulis URL endpoint, `fetch`, atau pengaturan Authorization sendiri.
 

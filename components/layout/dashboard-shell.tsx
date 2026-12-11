@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { LogOut, Menu } from "lucide-react";
+import { ArrowUpRight, LogOut, Menu } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Brand } from "./brand";
 import { ThemeToggle } from "./theme-toggle";
@@ -33,10 +33,10 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
     catch (error) { toast.error(error instanceof Error ? error.message : "Logout gagal."); }
   };
   const signOutButton = <Button variant="ghost" className="w-full justify-start" onClick={signOut} disabled={logout.isPending}><LogOut aria-hidden data-icon="inline-start" />Keluar</Button>;
-  return <div className="flex min-h-dvh bg-muted/20">
-    <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 self-start overflow-y-auto border-r bg-background lg:flex lg:flex-col" aria-label="Sidebar dashboard">
+  return <div className="flex min-h-dvh bg-muted/20 lg:pl-64">
+    <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 overflow-y-auto border-r bg-background lg:flex lg:flex-col" aria-label="Sidebar dashboard">
       <div className="px-6 py-5"><Brand /></div><Separator />
-      <div className="flex flex-1 flex-col gap-6 p-4"><DashboardNavigation role={user.role} /><div className="mt-auto">{signOutButton}</div></div>
+      <div className="flex flex-1 flex-col gap-6 p-4"><DashboardNavigation role={user.role} /><div className="mt-auto flex flex-col gap-2"><Button asChild variant="ghost" className="w-full justify-start"><Link href="/"><ArrowUpRight aria-hidden data-icon="inline-start" />Halaman publik</Link></Button>{signOutButton}</div></div>
     </aside>
     <div className="flex min-w-0 flex-1 flex-col">
       <header className="sticky top-0 z-20 border-b bg-background">

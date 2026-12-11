@@ -12,6 +12,7 @@ export const queryKeys = {
   datasets: {
     all: (scope: number) => ["private", scope, "datasets"] as const,
     lists: (scope: number) => [...queryKeys.datasets.all(scope), "list"] as const,
+    overview: (scope: number) => [...queryKeys.datasets.lists(scope), "overview"] as const,
     list: (scope: number, params: DatasetFilters) => [...queryKeys.datasets.lists(scope), { ...page(params), status: params.status ?? null }] as const,
     detail: (scope: number, id: number | null) => [...queryKeys.datasets.all(scope), "detail", id] as const,
   },
