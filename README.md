@@ -52,6 +52,8 @@ NEXT_BUILD_DIR=.next/production-check bun run start --port 3100
 
 Detail penggunaan lapisan API ada di [docs/Arsitektur Client API.md](docs/Arsitektur%20Client%20API.md).
 
+Rencana fitur sebelum ML, persiapan data penelitian, dan integrasi model tersedia di [Rencana persiapan web dan integrasi ML/SHAP](docs/Rencana%20Persiapan%20Web%20dan%20Integrasi%20ML%20SHAP.md). Dokumen tersebut berisi usulan bertahap, bukan daftar fitur yang sudah diimplementasikan.
+
 ## Menu dan alur kerja
 
 Admin memiliki menu Dashboard, Statistik program, Publikasi, dan Kelola akun. Isi statistik untuk tahun dataset, buat draft publikasi, lalu tinjau dan setujui angkanya.
