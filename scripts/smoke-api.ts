@@ -21,6 +21,10 @@ import * as unpublishRoute from "../app/api/v1/publications/[id]/unpublish/route
 import * as publicRoute from "../app/api/v1/public/summary/route";
 import * as usersRoute from "../app/api/v1/users/route";
 import * as userRoute from "../app/api/v1/users/[id]/route";
+import * as healthRoute from "../app/api/v1/processing/health/route";
+import * as templateRoute from "../app/api/v1/datasets/template/route";
+import * as qualityRoute from "../app/api/v1/datasets/[id]/quality/route";
+import * as exportRoute from "../app/api/v1/datasets/[id]/export/route";
 
 process.env.JWT_SECRET = randomUUID() + randomUUID();
 const suffix = randomUUID(); const year = 2099;
@@ -48,6 +52,15 @@ try {
   const staff = (await body(await usersRoute.POST(req("users", "POST", adminToken, { nama: "API smoke staff", email: staffEmail, password, role: "PETUGAS" })), 201)).data;
   userIds.push(staff.id); assert.ok(!("passwordHash" in staff));
   const staffToken = (await body(await loginRoute.POST(req("auth/login", "POST", undefined, { email: staffEmail, password })))).data.token;
+  await body(await healthRoute.GET(req("processing/health")), 401);
+  const health = (await body(await healthRoute.GET(req("processing/health", "GET", staffToken)))).data;
+  assert.ok(["ACTIVE", "UNAVAILABLE"].includes(health.status));
+  assert.deepEqual(Object.keys(health).sort(), ["checkedAt", "lastSeenAt", "status"]);
+  await body(await templateRoute.GET(req("datasets/template", "GET", adminToken)), 403);
+  const template = await templateRoute.GET(req("datasets/template", "GET", staffToken));
+  assert.equal(template.status, 200);
+  const templateWb = new ExcelJS.Workbook(); await templateWb.xlsx.load(await template.arrayBuffer());
+  assert.equal(templateWb.getWorksheet("rumah")?.rowCount, 1);
   await body(await usersRoute.GET(req("users", "GET", staffToken)), 403);
   await body(await datasetsRoute.GET(req("datasets")), 401);
   await body(await datasetsRoute.GET(req("datasets", "GET", adminToken)), 200);
@@ -59,6 +72,10 @@ try {
   for (const [key, value] of Object.entries({ nama: "Synthetic smoke dataset", tahun: String(year), kecamatan: "Contoh", desa: "Contoh", is_dummy: "true" })) form.set(key, value);
   const uploaded = (await body(await datasetsRoute.POST(new Request("http://localhost/api/v1/datasets", { method: "POST", headers: { Authorization: `Bearer ${staffToken}` }, body: form })), 201)).data;
   datasetIds.push(uploaded.id); assert.equal(uploaded.jumlahBarisValid, 2);
+  await body(await exportRoute.GET(req("datasets/export", "GET", staffToken), ctx(uploaded.id)), 409);
+  await body(await qualityRoute.GET(req("datasets/quality", "GET", adminToken), ctx(uploaded.id)), 403);
+  await body(await exportRoute.GET(req("datasets/export", "GET", adminToken), ctx(uploaded.id)), 403);
+  assert.equal((await body(await qualityRoute.GET(req("datasets/quality", "GET", staffToken), ctx(uploaded.id)))).data.total, 2);
   await body(await processRoute.POST(req("datasets/process", "POST", staffToken), ctx(uploaded.id)), 202);
   await body(await processRoute.POST(req("datasets/process", "POST", staffToken), ctx(uploaded.id)), 202);
   assert.equal(await processNextDataset(uploaded.id), true);
@@ -72,6 +89,13 @@ try {
   assert.equal(list.data[0].memenuhi_jeda_bantuan, false);
   assert.equal(list.data[1].memenuhi_jeda_bantuan, null);
   assert.equal(list.data[0].rank_model, null);
+  const quality = (await body(await qualityRoute.GET(req("datasets/quality", "GET", staffToken), ctx(uploaded.id)))).data;
+  assert.equal(quality.categories.find((row: { category: string }) => row.category === "berat").count, 1);
+  const exported = await exportRoute.GET(req("datasets/export", "GET", staffToken), ctx(uploaded.id));
+  assert.equal(exported.status, 200);
+  const exportWb = new ExcelJS.Workbook(); await exportWb.xlsx.load(await exported.arrayBuffer());
+  assert.equal(exportWb.getWorksheet("rumah")?.rowCount, 3);
+  assert.ok(!JSON.stringify(exportWb.model).includes("PRIVATE_SENTINEL"));
   assert.ok(!JSON.stringify(list).includes("PRIVATE_SENTINEL")); assert.ok(!JSON.stringify(list).includes("1234567890123456"));
   await body(await houseRoute.GET(req("houses", "GET", staffToken), ctx(list.data[0].id)));
   const corrected = await body(await correctionRoute.PUT(req("correction", "PUT", staffToken, { kategori_koreksi: "sedang", catatan: "Catatan sintetis" }), ctx(list.data[0].id)));

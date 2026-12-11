@@ -38,6 +38,16 @@ enum PublikasiStatus {
   DITARIK
 }
 
+model WorkerHeartbeat {
+  id         String    @id @db.VarChar(36)
+  startedAt  DateTime  @default(now())
+  lastSeenAt DateTime
+  stoppedAt  DateTime?
+
+  @@index([stoppedAt, lastSeenAt])
+  @@map("worker_heartbeats")
+}
+
 // ---------- Pengguna ----------
 
 model User {

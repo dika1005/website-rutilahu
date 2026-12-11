@@ -9,6 +9,7 @@ import { FieldGroup } from "@/components/ui/field";
 import { SelectField } from "@/components/shared/form-field";
 import { PageHeading } from "@/components/shared/page-heading";
 import { DatasetHistory } from "./dataset-history";
+import { ProcessingHealth } from "@/components/shared/processing-health";
 import type { DatasetStatus } from "@/types/dataset";
 import { datasetStatusLabels } from "@/lib/ui/dataset";
 
@@ -24,7 +25,7 @@ export function DatasetPage() {
 
   return <div className="page-stack">
     <PageHeading title="Riwayat dataset" description="Pantau seluruh unggahan. Buka validasi untuk melanjutkan proses atau lihat hasil dataset yang selesai." action={<Button asChild><Link href="/dashboard/unggah"><FileUp aria-hidden data-icon="inline-start" />Unggah dataset</Link></Button>} />
-    <FieldGroup className="max-w-xs"><SelectField id="filter-status" label="Status dataset" value={status} onChange={value => { setStatus(value); setPage(1); }} options={statusOptions} /></FieldGroup>
+    <div className="flex flex-wrap items-end justify-between gap-4"><FieldGroup className="w-full max-w-xs"><SelectField id="filter-status" label="Status dataset" value={status} onChange={value => { setStatus(value); setPage(1); }} options={statusOptions} /></FieldGroup><ProcessingHealth /></div>
     <DatasetHistory query={query} onPage={setPage} filtered={status !== "all"} />
   </div>;
 }

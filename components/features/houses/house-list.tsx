@@ -22,6 +22,7 @@ import { HouseTable } from "./house-table";
 import { HouseDetail, correctionFormSchema, type CorrectionValues } from "./house-detail";
 import type { HouseCategory } from "@/types/house";
 import { toast } from "sonner";
+import { DatasetExportButton } from "@/components/features/upload/dataset-export-button";
 
 export function HouseList() {
   const params = useSearchParams();
@@ -50,11 +51,11 @@ export function HouseList() {
   const options = [...datasetRows];
   if (requested.data?.data.status === "SELESAI" && !options.some(row => row.id === requestedId)) options.unshift(requested.data.data);
   const reset = () => { setCategory(""); setDesa(""); setAppliedDesa(""); setSorting([{ id: "skor_dinas", desc: true }]); setPage(1); };
-  return <div className="page-stack"><PageHeading title="Urutan rumah" description="Pilih dataset yang selesai diproses. Skor dinas tertinggi tampil lebih dahulu; klik nomor urutan untuk detail dan koreksi." />
+  return <div className="page-stack"><PageHeading title="Urutan rumah" description="Pilih dataset yang selesai diproses. Skor dinas tertinggi tampil lebih dahulu; klik nomor urutan untuk detail dan koreksi." action={datasetId && ready ? <DatasetExportButton id={datasetId} /> : undefined} />
     <Card><CardContent className="grid gap-4 p-5 md:grid-cols-2 xl:grid-cols-[1fr_1fr_1fr_auto]">
       <SelectField id="dataset" label="Dataset selesai" value={datasetId ? String(datasetId) : ""} onChange={value => { setSelection(Number(value)); setSelectedId(null); reset(); window.history.replaceState(null, "", `/dashboard/rumah?dataset_id=${value}`); }} options={options.map(row => ({ value: String(row.id), label: `${row.nama} · ${row.tahun}${row.isDummy ? " · Contoh" : ""}` }))} placeholder="Pilih dataset" />
       <SelectField id="kategori" label="Kategori" value={category || "all"} onChange={value => { setCategory(value === "all" ? "" : value as HouseCategory); setPage(1); }} options={[{value:"all", label:"Semua kategori"}, ...categoryOptions]} />
-      <div className="flex flex-col gap-2"><label htmlFor="desa" className="text-sm font-medium">Desa</label><Input id="desa" value={desa} onChange={event => setDesa(event.target.value)} onKeyDown={event => { if (event.key === "Enter") { event.preventDefault(); setAppliedDesa(desa.trim()); setPage(1); } }} placeholder="Cari desa" maxLength={100} /></div>
+      <div className="flex flex-col gap-2"><label htmlFor="house-desa-filter" className="text-sm font-medium">Desa</label><Input id="house-desa-filter" value={desa} onChange={event => setDesa(event.target.value)} onKeyDown={event => { if (event.key === "Enter") { event.preventDefault(); setAppliedDesa(desa.trim()); setPage(1); } }} placeholder="Cari desa" maxLength={100} /></div>
       <div className="flex gap-2 self-end"><Button variant="outline" onClick={() => { setAppliedDesa(desa.trim()); setPage(1); }}>Terapkan</Button><Button variant="outline" onClick={reset}>Reset</Button></div>
       {(datasets.data?.meta.totalPages ?? 0) > 1 && <div className="col-span-full"><Pagination meta={datasets.data?.meta} onChange={setDatasetPage} /></div>}
     </CardContent></Card>
@@ -62,10 +63,10 @@ export function HouseList() {
       : datasets.isError ? <DataError error={datasets.error} retry={() => void datasets.refetch()} />
       : requestedId && requested.isError ? <DataError error={requested.error} retry={() => void requested.refetch()} />
       : requestedId && !ready ? <DataEmpty title="Dataset belum siap" description="Selesaikan validasi dan pemrosesan sebelum melihat urutan rumah." action={<Button asChild><Link href={datasetUploadHref(requestedId)}>Lihat status dataset</Link></Button>} />
-      : !datasetId ? <DataEmpty title="Belum ada hasil pemrosesan" description="Unggah Excel, periksa validasi, lalu tekan Proses dataset. Setelah status Selesai, hasil muncul di sini." action={<Button asChild><Link href="/dashboard/unggah">Lanjutkan pengolahan dataset</Link></Button>} />
+      : !datasetId ? <DataEmpty title="Belum ada hasil pemrosesan" description="Hasil muncul setelah status dataset Selesai. Jika sudah mengunggah, buka riwayat untuk melihat validasi dan antrean; tidak perlu mengunggah ulang." action={<Button asChild><Link href="/dashboard/dataset">Lihat riwayat dataset</Link></Button>} />
       : houses.isPending ? <DataLoading /> : houses.isError ? <DataError error={houses.error} retry={() => void houses.refetch()} />
       : !houses.data.data.length ? <DataEmpty description="Tidak ada rumah yang cocok dengan filter ini." action={<Button variant="outline" onClick={reset}>Hapus filter</Button>} />
       : <HouseTable rows={houses.data.data} onSelect={setSelectedId} meta={houses.data.meta} page={page} onPage={setPage} sorting={sorting} onSorting={next => { setSorting(next); setPage(1); }} />}
-    <Sheet open={selectedId !== null} onOpenChange={open => { if (!open) setSelectedId(null); }}><SheetContent className="w-full overflow-y-auto sm:max-w-xl"><SheetHeader><SheetTitle>Detail rumah</SheetTitle><SheetDescription>Kode anonim dan hasil survei yang tersimpan.</SheetDescription></SheetHeader>{detail.isPending ? <DataLoading /> : detail.isError ? <DataError error={detail.error} retry={() => void detail.refetch()} /> : detail.data?.data ? <HouseDetail house={detail.data.data} form={form} save={save} pending={correct.isPending} /> : null}</SheetContent></Sheet>
+    <Sheet open={selectedId !== null} onOpenChange={open => { if (!open) setSelectedId(null); }}><SheetContent className="overflow-y-auto data-[side=right]:w-full data-[side=right]:sm:max-w-xl"><SheetHeader><SheetTitle>Detail rumah</SheetTitle><SheetDescription>Kode anonim dan hasil survei yang tersimpan.</SheetDescription></SheetHeader>{detail.isPending ? <DataLoading /> : detail.isError ? <DataError error={detail.error} retry={() => void detail.refetch()} /> : detail.data?.data ? <HouseDetail house={detail.data.data} form={form} save={save} pending={correct.isPending} /> : null}</SheetContent></Sheet>
   </div>;
 }

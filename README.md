@@ -20,6 +20,10 @@ Buka `http://localhost:3000`. Untuk memproses antrean dataset di lingkungan loka
 bun run worker
 ```
 
+Setelah memperbarui kode, jalankan `bun run db:generate` dan `bun run db:migrate`, lalu mulai ulang web dan worker agar memakai Prisma Client terbaru. Migrasi heartbeat hanya menambah tabel pemantauan; tidak mengubah rumah atau hasil penilaian.
+
+Worker mengirim heartbeat setiap 10 detik. Riwayat dataset menampilkan layanan aktif bila heartbeat masih baru (maksimal 45 detik); status yang gagal diperiksa ditampilkan terpisah. Petunjuk operasional ada di [Operasional worker](docs/Operasional%20Worker.md).
+
 ## Perintah penting
 
 ```bash
@@ -59,5 +63,7 @@ Rencana fitur sebelum ML, persiapan data penelitian, dan integrasi model tersedi
 Admin memiliki menu Dashboard, Statistik program, Publikasi, dan Kelola akun. Isi statistik untuk tahun dataset, buat draft publikasi, lalu tinjau dan setujui angkanya.
 
 Petugas memiliki menu Dashboard, Unggah data, Riwayat dataset, dan Urutan rumah. Unggah Excel, periksa laporan validasi, proses dataset, lalu tinjau hasil dan isi koreksi. Riwayat dataset menyediakan filter status dan tautan untuk melanjutkan setiap unggahan. Dashboard memperbarui ringkasan otomatis selama ada dataset dalam antrean atau diproses.
+
+Halaman unggah menyediakan template XLSX kosong beserta petunjuk dan kamus data. Bagian kelengkapan data menghitung seluruh rumah yang tersimpan pada dataset; validasi yang lolos belum menyatakan data siap ML. Dataset selesai dapat diekspor untuk penelitian, lengkap dengan kamus data dan metadata sumber, tanpa catatan bebas atau identitas petugas. Detail rumah menampilkan komponen skor serta data sosial dan riwayat bantuan yang tersedia.
 
 Konfigurasi menu bersama berada di `lib/ui/dashboard.ts`. Setiap `page.tsx` hanya merender komponen fitur; autentikasi, cache, dan request tetap melalui hook dan service.

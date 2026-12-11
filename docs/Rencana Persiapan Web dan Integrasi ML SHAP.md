@@ -1,6 +1,6 @@
 # Rencana persiapan web dan integrasi ML/SHAP
 
-Tanggal: 11 Desember 2026. Status: usulan pengembangan berdasarkan kode yang tersedia; fitur usulan dalam dokumen ini belum diimplementasikan.
+Tanggal: 11 Desember 2026. Status: rencana pengembangan bertahap. Sebagian persiapan web telah dikerjakan; lihat [verifikasi implementasi](Verifikasi%20Persiapan%20Web.md) untuk batas dan hasil pemeriksaannya. Bagian lain tetap merupakan usulan.
 
 Dokumen ini melengkapi [PRD penelitian](PRD%20-%20Sistem%20Pemeringkatan%20Prioritas%20Bedah%20Rumah%20%26%20Halaman%20Transparansi%20Publik.md), [keputusan backend Tahap 1](Keputusan%20Backend%20Tahap%201.md), dan [arsitektur client API](Arsitektur%20Client%20API.md). Sasaran pengembangan adalah membantu petugas meninjau rumah dan menyiapkan data penelitian, dengan tetap mempertahankan keputusan akhir pada dinas.
 

@@ -9,9 +9,13 @@ export const endpoints = {
   public: { summary: "/public/summary", districts: "/public/stats/kecamatan", programInfo: "/public/program-info" },
   datasets: {
     list: "/datasets",
+    template: "/datasets/template",
     detail: (id: number) => entityPath("/datasets", id),
     process: (id: number) => `${entityPath("/datasets", id)}/process`,
+    quality: (id: number) => `${entityPath("/datasets", id)}/quality`,
+    export: (id: number) => `${entityPath("/datasets", id)}/export`,
   },
+  processingHealth: "/processing/health",
   houses: {
     list: "/houses",
     detail: (id: number) => entityPath("/houses", id),

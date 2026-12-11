@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { FileUp } from "lucide-react";
+import { Download, FileUp } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -20,6 +20,8 @@ import { getErrorMessage } from "@/lib/api/error";
 import { parseDatasetId } from "@/lib/ui/dataset";
 import { useHashScroll } from "@/hooks/use-hash-scroll";
 import { toast } from "sonner";
+import { useDatasetDownload } from "@/hooks/api/use-dataset-research";
+import { datasetFields } from "@/lib/modules/datasets/data-dictionary";
 
 const schema = z.object({ nama: z.string().trim().min(1, "Nama dataset wajib diisi.").max(150), tahun: z.coerce.number().int().min(2000).max(2100), kecamatan: z.string().trim().min(1, "Kecamatan wajib diisi.").max(100), desa: z.string().trim().min(1, "Desa wajib diisi.").max(100) });
 type Values = z.input<typeof schema>;
@@ -32,6 +34,7 @@ export function UploadForm() {
   const selected = parseDatasetId(params.get("dataset_id")) ?? uploadedId;
   const form = useForm<Values, unknown, z.output<typeof schema>>({ resolver: zodResolver(schema), defaultValues: { nama: "", tahun: new Date().getFullYear(), kecamatan: "", desa: "" } });
   const upload = useUploadDataset();
+  const download = useDatasetDownload();
   const process = useProcessDataset();
   const detail = useDataset(selected);
   useHashScroll(detail.data?.data.id);
@@ -60,7 +63,7 @@ export function UploadForm() {
   return <div className="page-stack">
     <PageHeading title="Unggah data" description="Validasi file terlebih dahulu, proses skor, lalu tinjau urutan rumah." action={<Button asChild variant="outline"><Link href="/dashboard/dataset">Riwayat dataset</Link></Button>} />
     <DatasetWorkflow />
-    <Card><CardHeader><CardTitle>1. Unggah dan validasi Excel</CardTitle><CardDescription>Satu file untuk satu desa. File .xlsx maksimal 5 MB; kolom nama, NIK, dan alamat tidak disimpan.</CardDescription></CardHeader>
+    <Card><CardHeader><div className="flex flex-wrap items-center justify-between gap-3"><CardTitle>1. Unggah dan validasi Excel</CardTitle><Button type="button" variant="outline" disabled={download.isPending} onClick={() => download.mutate("template")}><Download aria-hidden data-icon="inline-start" />{download.isPending ? "Menyiapkan template…" : "Unduh template"}</Button></div><CardDescription>Satu file untuk satu desa. File .xlsx maksimal 5 MB; kolom nama, NIK, dan alamat tidak disimpan.</CardDescription></CardHeader>
       <CardContent><form onSubmit={submit} noValidate><FieldGroup>
         <div className="grid gap-4 md:grid-cols-2">
           <TextField id="nama" label="Nama dataset" placeholder="Survei RTLH Ciawilor" {...form.register("nama")} error={form.formState.errors.nama?.message} />
@@ -73,6 +76,7 @@ export function UploadForm() {
         </label>
         <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm"><input type="checkbox" checked={dummy} onChange={event => setDummy(event.target.checked)} className="size-4 accent-primary" />Ini data contoh untuk pengujian</label>
         <p className="text-xs text-muted-foreground">Template CPCL dinas didukung. Untuk format tabel biasa, gunakan kolom atap, dinding, lantai, kolom_balok, dan kecukupan_ruang. Skor lama dihitung ulang dengan bobot 60/35/5.</p>
+        <details className="rounded-lg border"><summary className="px-4 py-3 text-sm font-medium">Panduan kolom Excel</summary><div className="flex flex-col gap-4 px-4 pb-4"><p className="text-xs text-muted-foreground">Lima komponen fisik wajib terisi. Kolom penelitian lainnya opsional dan tidak mengubah skor dinas. Petunjuk lengkap tersedia di lembar kamus_data pada template.</p><dl className="flex flex-col gap-3">{datasetFields.filter(field => field.required).map(field => <div key={field.column}><dt className="text-sm font-medium">{field.column}</dt><dd className="text-xs text-muted-foreground">{field.rule}</dd></div>)}</dl><p className="text-xs text-muted-foreground">Isi angka sebagai angka Excel, tanpa formula. Nilai kosong berarti belum diketahui. Jangan masukkan identitas warga pada kolom teks.</p></div></details>
         <SubmitButton pending={upload.isPending} className="w-fit">Validasi file</SubmitButton>
       </FieldGroup></form></CardContent>
     </Card>

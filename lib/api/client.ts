@@ -79,4 +79,29 @@ async function list<T>(path: string, options?: ApiRequestOptions): Promise<Pagin
   return response as PaginatedResponse<T>;
 }
 
-export const apiClient = { request, list };
+async function download(path: string, options: RequestOptions = {}): Promise<Blob> {
+  const token = sessionStore.getSnapshot().token;
+  let response: Response;
+  try {
+    response = await fetch(buildApiUrl(path), {
+      headers: { Accept: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      cache: "no-store", credentials: "same-origin", signal: options.signal,
+    });
+  } catch (cause) {
+    if (options.signal?.aborted) throw cause;
+    throw new ApiError("Unduhan gagal. Periksa koneksi lalu coba lagi.", { status: 0, code: "NETWORK_ERROR", cause });
+  }
+  if (response.status === 401 && token) sessionStore.clear(token);
+  if (!response.ok) {
+    const parsed = failureSchema.safeParse(await response.json().catch(() => null));
+    throw new ApiError(parsed.success ? parsed.data.message : "File belum dapat diunduh. Coba lagi.", {
+      status: response.status, code: parsed.success ? parsed.data.error.code : "HTTP_ERROR",
+    });
+  }
+  if (!response.headers.get("content-type")?.startsWith("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")) {
+    throw new ApiError("Format file dari server tidak sesuai.", { status: response.status, code: "INVALID_RESPONSE" });
+  }
+  return response.blob();
+}
+
+export const apiClient = { request, list, download };

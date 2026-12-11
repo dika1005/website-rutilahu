@@ -41,6 +41,26 @@ const failure = (status: number) => Response.json({ success: false, message: "Pe
 const fetchImplementation = (handler: () => Promise<Response>): typeof fetch => Object.assign(handler, { preconnect: globalThis.fetch.preconnect });
 
 describe("API client", () => {
+  test("unduhan XLSX memakai token dan menolak respons HTML", async () => {
+    sessionStore.setToken("download-session");
+    const fetchSpy = spyOn(globalThis, "fetch").mockResolvedValue(new Response("xlsx-test", { headers: { "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" } }));
+    expect(await (await datasetService.template()).text()).toBe("xlsx-test");
+    expect(new Headers(fetchSpy.mock.calls[0][1]?.headers).get("Authorization")).toBe("Bearer download-session");
+    fetchSpy.mockResolvedValue(new Response("<html>error</html>", { headers: { "Content-Type": "text/html" } }));
+    await expect(datasetService.export(1)).rejects.toMatchObject({ code: "INVALID_RESPONSE" });
+  });
+
+  test("401 unduhan lama tidak menghapus sesi yang lebih baru", async () => {
+    sessionStore.setToken("old-download-session");
+    let resolveResponse!: (response: Response) => void;
+    spyOn(globalThis, "fetch").mockImplementation(fetchImplementation(() => new Promise(resolve => { resolveResponse = resolve; })));
+    const download = datasetService.template();
+    sessionStore.setToken("new-download-session");
+    resolveResponse(failure(401));
+    await expect(download).rejects.toMatchObject({ status: 401 });
+    expect(sessionStore.getSnapshot().token).toBe("new-download-session");
+  });
+
   test("query string mengodekan filter dan mempertahankan nilai nol/false", () => {
     const url = buildApiUrl("/houses", { desa: "Desa & Satu", page: 2, kosong: "", missing: undefined, nullable: null, total: 0, contoh: false });
     const parsed = new URL(url, "https://example.test");
